@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import ActorCriticSimulation from '@/components/simulations/rl/ActorCriticSimulation';
+import Equation from '@/components/math/Equation';
 import Link from 'next/link';
 
 export default function ActorCriticPage() {
@@ -53,22 +54,53 @@ export default function ActorCriticPage() {
           </p>
         </div>
 
-        {/* Equations */}
-        <div className="rounded-xl border border-white/10 bg-black/30 p-5 space-y-3">
+        {/* Advantage Function */}
+        <div className="space-y-3">
           <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
-            Update Equations
+            Advantage Function
           </div>
-          <pre className="font-mono text-sm text-accent-rl overflow-x-auto leading-relaxed">
-{`Advantage:     A(s,a) = r + γ·V(s') - V(s)
+          <Equation
+            math="A(s,a) = r + \gamma V_\phi(s') - V_\phi(s)"
+            accentColor="accent-rl"
+          />
+          <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+            <div><span className="text-accent-rl">A(s,a)</span> — advantage: how much better action a is compared to the average action in state s</div>
+            <div><span className="text-accent-rl">V_φ(s)</span> — critic&apos;s estimate of expected return from state s</div>
+            <div><span className="text-accent-rl">r + γV_φ(s&apos;)</span> — TD target: immediate reward plus discounted next-state value</div>
+            <div><span className="text-accent-rl">r + γV_φ(s&apos;) - V_φ(s)</span> — TD error δ: also equals the advantage under the critic&apos;s estimate</div>
+          </div>
+        </div>
 
-Actor update:  θ ← θ + α_a · ∇log π_θ(a|s) · A(s,a)
+        {/* Actor Update */}
+        <div className="space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+            Actor Update
+          </div>
+          <Equation
+            math="\theta \leftarrow \theta + \alpha_{\text{actor}}\,\nabla_\theta \log \pi_\theta(a \mid s)\cdot A(s,a)"
+            accentColor="accent-rl"
+          />
+          <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+            <div><span className="text-accent-rl">θ</span> — actor (policy) parameters</div>
+            <div><span className="text-accent-rl">α_actor</span> — actor learning rate (typically smaller than critic&apos;s)</div>
+            <div><span className="text-accent-rl">A(s,a)</span> — advantage: scales the gradient (positive = increase prob, negative = decrease)</div>
+          </div>
+        </div>
 
-Critic update: φ ← φ - α_c · (r + γ·V(s') - V(s))²`}
-          </pre>
-          <p className="text-xs text-text-secondary">
-            θ = actor weights &nbsp;|&nbsp; φ = critic weights &nbsp;|&nbsp;
-            γ = discount factor &nbsp;|&nbsp; α_a, α_c = learning rates
-          </p>
+        {/* Critic Update */}
+        <div className="space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+            Critic Update
+          </div>
+          <Equation
+            math="\phi \leftarrow \phi - \alpha_{\text{critic}}\,\nabla_\phi\!\left(r + \gamma V_\phi(s') - V_\phi(s)\right)^2"
+            accentColor="accent-rl"
+          />
+          <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+            <div><span className="text-accent-rl">φ</span> — critic (value function) parameters</div>
+            <div><span className="text-accent-rl">α_critic</span> — critic learning rate (typically larger: critic must be accurate for actor to learn)</div>
+            <div><span className="text-accent-rl">MSE loss</span> — the critic minimizes MSE between its estimate V_φ(s) and the TD target r + γV_φ(s&apos;)</div>
+          </div>
         </div>
 
         {/* Simulation */}

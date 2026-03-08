@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import MCTSSimulation from '@/components/simulations/rl/MCTSSimulation';
+import Equation from '@/components/math/Equation';
 import Link from 'next/link';
 
 export default function MCTSPage() {
@@ -60,22 +61,39 @@ export default function MCTSPage() {
         </div>
 
         {/* UCB1 Equation */}
-        <div className="rounded-xl border border-white/10 bg-black/30 p-5 space-y-3">
+        <div className="space-y-3">
           <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
             UCB1 Formula
           </div>
-          <pre className="font-mono text-sm text-accent-rl overflow-x-auto leading-relaxed">
-{`UCB1(i) = w_i/n_i + c × √(ln(N)/n_i)
+          <Equation
+            math="\text{UCB1}(i) = \frac{w_i}{n_i} + c\sqrt{\frac{\ln N}{n_i}}"
+            accentColor="accent-rl"
+          />
+          <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+            <div><span className="text-accent-rl">w_i</span> — number of wins (or accumulated value) at node i</div>
+            <div><span className="text-accent-rl">n_i</span> — number of times node i has been visited</div>
+            <div><span className="text-accent-rl">N</span> — total visits to the parent node</div>
+            <div><span className="text-accent-rl">c</span> — exploration constant (√2 ≈ 1.414): higher c = more exploration</div>
+            <div><span className="text-accent-rl">w_i/n_i</span> — exploitation term: empirical win rate</div>
+            <div><span className="text-accent-rl">c√(ln N/n_i)</span> — exploration bonus: grows when node is under-visited relative to parent</div>
+          </div>
+        </div>
 
-AlphaGo: Q(s,a) + c × P(s,a) × √N(s) / (1 + N(s,a))`}
-          </pre>
-          <p className="text-xs text-text-secondary">
-            w_i = wins at node i &nbsp;|&nbsp; n_i = visits at node i &nbsp;|&nbsp;
-            N = parent visits &nbsp;|&nbsp; c = exploration constant (default √2 ≈ 1.414)
-            <br />
-            AlphaGo replaces w/n with Q(s,a) from a value network and weights exploration by the
-            policy prior P(s,a).
-          </p>
+        {/* AlphaGo PUCT */}
+        <div className="space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+            AlphaGo PUCT Variant
+          </div>
+          <Equation
+            math="\text{PUCT}(s,a) = Q(s,a) + c \cdot P(s,a) \cdot \frac{\sqrt{N(s)}}{1 + N(s,a)}"
+            accentColor="accent-rl"
+          />
+          <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+            <div><span className="text-accent-rl">Q(s,a)</span> — value network estimate of win probability from (state, action)</div>
+            <div><span className="text-accent-rl">P(s,a)</span> — policy network prior probability: biases exploration toward promising moves</div>
+            <div><span className="text-accent-rl">N(s)</span> — visit count of state s (parent), N(s,a) — visit count of edge (s,a)</div>
+            <div><span className="text-accent-rl">AlphaGo</span> — replaces the random rollout with V(s) from the value network</div>
+          </div>
         </div>
 
         {/* Simulation */}
