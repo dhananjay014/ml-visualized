@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import DQNSimulation from '@/components/simulations/rl/DQNSimulation';
+import Equation from '@/components/math/Equation';
 import Link from 'next/link';
 
 export default function DQNPage() {
@@ -30,14 +31,11 @@ export default function DQNPage() {
           </p>
           <p>
             <strong className="text-text-primary">Target network</strong> stabilises the
-            regression targets. The TD target{' '}
-            <code className="rounded bg-white/5 px-1 py-0.5 font-mono text-sm">
-              r + γ·max Q(s&apos;,a&apos;;θ)
-            </code>{' '}
-            uses the same network θ that is being updated. This creates a &quot;moving target&quot;
-            problem: every gradient step changes both the prediction and the target simultaneously,
-            leading to oscillation or divergence. DQN fixes this by keeping a frozen copy θ⁻
-            (updated periodically) solely for computing targets, separating the two roles.
+            regression targets. The TD target uses the same network θ that is being updated. This
+            creates a &quot;moving target&quot; problem: every gradient step changes both the
+            prediction and the target simultaneously, leading to oscillation or divergence. DQN
+            fixes this by keeping a frozen copy θ⁻ (updated periodically) solely for computing
+            targets, separating the two roles.
           </p>
           <p>
             <strong className="text-text-primary">Loss and update.</strong> Given a sampled
@@ -50,17 +48,35 @@ export default function DQNPage() {
         </div>
 
         {/* Loss equation */}
-        <div className="rounded-xl border border-white/10 bg-black/30 p-5">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">
+        <div className="space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
             Loss Function
           </div>
-          <pre className="font-mono text-sm text-accent-rl overflow-x-auto">
-            L(θ) = E[(r + γ·maxQ(s&apos;,a&apos;;θ⁻) − Q(s,a;θ))²]
-          </pre>
-          <p className="mt-3 text-xs text-text-secondary">
-            θ = online network weights &nbsp;|&nbsp; θ⁻ = target network weights (frozen) &nbsp;|&nbsp;
-            γ = discount factor
-          </p>
+          <Equation
+            math="\mathcal{L}(\theta) = \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}}\!\left[\left(r + \gamma \max_{a'} Q(s', a';\, \theta^-) - Q(s, a;\, \theta)\right)^2\right]"
+            accentColor="accent-rl"
+          />
+          <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+            <div><span className="text-accent-rl">θ</span> — online network parameters (updated every step by gradient descent)</div>
+            <div><span className="text-accent-rl">θ⁻</span> — target network parameters (frozen copy, updated every C steps)</div>
+            <div><span className="text-accent-rl">𝒟</span> — experience replay buffer (stores past (s,a,r,s&apos;) transitions)</div>
+            <div><span className="text-accent-rl">[r + γ·max Q(s&apos;,a&apos;;θ⁻) - Q(s,a;θ)]</span> — TD error between target and online network</div>
+          </div>
+        </div>
+
+        {/* Target network update */}
+        <div className="space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+            Target Network Soft Update
+          </div>
+          <Equation
+            math="\theta^- \leftarrow \tau\theta + (1-\tau)\theta^-"
+            accentColor="accent-rl"
+          />
+          <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+            <div><span className="text-accent-rl">τ</span> — soft update coefficient (typically 0.001): controls how fast target network tracks online network</div>
+            <div><span className="text-accent-rl">Hard update (τ=1)</span> — copies weights every C steps; soft update blends slowly every step</div>
+          </div>
         </div>
 
         {/* Simulation */}

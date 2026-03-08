@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import SarsaSimulation from '@/components/simulations/rl/SarsaSimulation';
+import Equation from '@/components/math/Equation';
 
 export default function SarsaPage() {
   return (
@@ -21,10 +22,21 @@ export default function SarsaPage() {
           After taking action a in state s, observing reward r, arriving at s&prime;, and
           choosing next action a&prime; via the current policy:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-blue-300">
-          Q(s,a) &larr; Q(s,a) + &alpha; &middot; [r + &gamma; &middot; Q(s&prime;,a&prime;) - Q(s,a)]
-        </pre>
-        <p>
+
+        <Equation
+          math="Q(s,a) \leftarrow Q(s,a) + \alpha\bigl[r + \gamma Q(s', a') - Q(s,a)\bigr]"
+          accentColor="accent-rl"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-rl">Q(s,a)</span> — estimated cumulative reward of taking action a in state s</div>
+          <div><span className="text-accent-rl">α</span> — learning rate (0-1): how fast to update estimates</div>
+          <div><span className="text-accent-rl">r</span> — immediate reward received after taking action a</div>
+          <div><span className="text-accent-rl">γ</span> — discount factor (0-1): how much to value future rewards vs immediate</div>
+          <div><span className="text-accent-rl">a&apos;</span> — the action actually taken in state s&apos; (chosen by ε-greedy policy, NOT argmax)</div>
+          <div><span className="text-accent-rl">Q(s&apos;,a&apos;)</span> — Q-value of the actual next action (not the max over all actions)</div>
+        </div>
+
+        <p className="mt-4">
           The crucial difference from Q-Learning: a&prime; is the action the agent <em>will
           actually take</em>, sampled from the epsilon-greedy policy — not the greedy max.
         </p>
@@ -35,10 +47,20 @@ export default function SarsaPage() {
           policy being followed, it is <strong>on-policy</strong>. It learns the value of the policy
           it is currently executing, including its random exploration steps.
         </p>
-        <p>
-          Q-Learning is off-policy: it uses max Q(s&prime;,a&prime;), learning about the greedy
-          policy even while exploring randomly.
-        </p>
+
+        <div className="not-prose rounded-xl border border-white/10 bg-black/20 p-4 mt-4 space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary">Algorithm Comparison</div>
+          <div className="space-y-2 text-sm text-text-secondary font-mono">
+            <div>
+              <span className="text-accent-rl font-semibold">Q-Learning:</span>{' '}
+              uses <span className="text-text-primary">max Q(s&apos;,a&apos;)</span> — assumes optimal future (off-policy)
+            </div>
+            <div>
+              <span className="text-accent-rl font-semibold">SARSA:</span>{' '}
+              uses <span className="text-text-primary">Q(s&apos;,a&apos;)</span> where a&apos; ~ ε-greedy — uses actual behavior (on-policy)
+            </div>
+          </div>
+        </div>
 
         <h3>Why SARSA Is Safer Near Cliffs</h3>
         <p>
@@ -46,6 +68,9 @@ export default function SarsaPage() {
           from the edge. Because it knows it will occasionally take random actions due to
           epsilon-greedy exploration, it avoids paths where a mistake is catastrophic.
           Q-Learning ignores this — it optimistically assumes future behavior is always greedy.
+        </p>
+        <p>
+          On-policy: the update accounts for the exploration policy, making it safer near cliffs.
         </p>
 
         <h3>When to Use Each</h3>

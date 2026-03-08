@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import QLearningSimulation from '@/components/simulations/rl/QLearningSimulation';
+import Equation from '@/components/math/Equation';
 
 export default function QLearningPage() {
   return (
@@ -26,13 +27,33 @@ export default function QLearningPage() {
         <p>
           After taking action a in state s, receiving reward r, and arriving at state s&prime;:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-green-300">
-          Q(s,a) &larr; Q(s,a) + &alpha; &middot; [r + &gamma; &middot; max_a&prime; Q(s&prime;,a&prime;) - Q(s,a)]
-        </pre>
+
+        <Equation
+          math="Q(s,a) \leftarrow Q(s,a) + \alpha\bigl[r + \gamma \max_{a'} Q(s',a') - Q(s,a)\bigr]"
+          accentColor="accent-rl"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-rl">Q(s,a)</span> — estimated cumulative reward of taking action a in state s</div>
+          <div><span className="text-accent-rl">α</span> — learning rate (0-1): how fast to update estimates</div>
+          <div><span className="text-accent-rl">r</span> — immediate reward received after taking action a</div>
+          <div><span className="text-accent-rl">γ</span> — discount factor (0-1): how much to value future rewards vs immediate</div>
+          <div><span className="text-accent-rl">max_&#123;a&apos;&#125; Q(s&apos;,a&apos;)</span> — best Q-value achievable from the next state s&apos;</div>
+          <div><span className="text-accent-rl">[r + γ·max Q(s&apos;,a&apos;) - Q(s,a)]</span> — TD error: difference between target and current estimate</div>
+        </div>
+
+        <h3>TD Error</h3>
         <p>
           The term in brackets is the <strong>TD error</strong> — the difference between what we
-          expected and what we actually got (plus discounted future value).
+          expected and what we actually got (plus discounted future value):
         </p>
+
+        <Equation
+          math="\delta_t = r + \gamma \max_{a'} Q(s', a') - Q(s, a)"
+          accentColor="accent-rl"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-rl">δ_t</span> — temporal difference error: positive means we underestimated Q, negative means overestimated</div>
+        </div>
 
         <h3>Epsilon-Greedy Exploration</h3>
         <p>
