@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import LoRASimulation from '@/components/simulations/lora/LoRASimulation';
+import Equation from '@/components/math/Equation';
 import Link from 'next/link';
 
 export default function LoRAPage() {
@@ -17,15 +18,17 @@ export default function LoRAPage() {
           updating the full d×k weight matrix (which can have millions of parameters), LoRA
           decomposes the update into two small matrices:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#fbbf24]">
-          W = W₀ + (α/r) · B · A
-        </pre>
-        <p>
-          Where B ∈ ℝ<sup>d×r</sup>, A ∈ ℝ<sup>r×k</sup>, and r ≪ min(d, k) is the{' '}
-          <strong>rank</strong> hyperparameter. <strong>W₀ is frozen</strong> — its weights are
-          never updated during fine-tuning. Only A and B are trained. The scaling factor α/r
-          controls how much the low-rank update contributes relative to the base weights.
-        </p>
+        <Equation
+          math="W = W_0 + \frac{\alpha}{r}\,B \cdot A, \quad B \in \mathbb{R}^{d \times r},\ A \in \mathbb{R}^{r \times k},\ r \ll \min(d,k)"
+          accentColor="accent-lora"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-lora">W_0</span> — frozen pre-trained weight matrix (never updated during fine-tuning)</div>
+          <div><span className="text-accent-lora">B, A</span> — trainable low-rank matrices (only these accumulate gradients)</div>
+          <div><span className="text-accent-lora">r</span> — rank hyperparameter (typically 4–64): controls capacity vs efficiency tradeoff</div>
+          <div><span className="text-accent-lora">α</span> — scaling hyperparameter; α/r normalizes the update magnitude</div>
+          <div><span className="text-accent-lora">ΔW = B·A</span> — has at most rank r, enforcing the low-rank constraint</div>
+        </div>
       </section>
 
       {/* Section 2: Parameter Efficiency */}
@@ -34,75 +37,84 @@ export default function LoRAPage() {
         <p>
           For a 4096×4096 weight matrix (common in transformer attention layers) with rank r=8:
         </p>
-        <ul>
-          <li>
-            <strong>Full fine-tuning:</strong> 4096 × 4096 = 16,777,216 parameters
-          </li>
-          <li>
-            <strong>LoRA:</strong> (4096 + 4096) × 8 = 65,536 parameters — a{' '}
-            <span className="text-[#fbbf24]">256× reduction</span>
-          </li>
-        </ul>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#fbbf24]">
-{`Full params = d × k         = 4096 × 4096 = 16.7M
-LoRA params = (d + k) × r  = 8,192 × 8   = 65.5K`}
-        </pre>
-        <p>
+        <Equation
+          math="\text{Full params} = d \times k \qquad \text{LoRA params} = (d + k) \times r"
+          accentColor="accent-lora"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-lora">d=k=4096, r=8</span> — Full = 16.7M params, LoRA = 65.5K params — a 256× reduction</div>
+          <div><span className="text-accent-lora">Reduction factor</span> — dk / ((d+k)r) ≈ d/(2r) when d≈k</div>
+        </div>
+        <p className="mt-4">
           This dramatic reduction means LoRA adapters can be trained on a single GPU, stored
           cheaply (tens of MB vs tens of GB for a full model), and swapped at runtime to serve
           multiple fine-tuned variants from one base model.
         </p>
       </section>
 
-      {/* Section 3: Initialization */}
+      {/* Section 3: Forward Pass */}
+      <section className="mb-8 prose prose-invert max-w-none">
+        <h2>Forward Pass: Two Parallel Paths</h2>
+        <p>
+          During training, the forward pass routes the input through both the frozen base weights
+          and the trainable LoRA adapter simultaneously:
+        </p>
+        <Equation
+          math="h = \underbrace{W_0\, x}_{\text{frozen path}} + \underbrace{\frac{\alpha}{r}\,B(Ax)}_{\text{LoRA bypass}}"
+          accentColor="accent-lora"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-lora">x</span> — input vector (d-dimensional)</div>
+          <div><span className="text-accent-lora">W_0·x</span> — the frozen base model computation (no gradient flows here)</div>
+          <div><span className="text-accent-lora">A·x</span> — compresses x to r dimensions (the &quot;bottleneck&quot;)</div>
+          <div><span className="text-accent-lora">B·(A·x)</span> — expands back to d dimensions</div>
+          <div><span className="text-accent-lora">α/r</span> — scaling factor to normalize contribution regardless of rank</div>
+        </div>
+      </section>
+
+      {/* Section 4: Initialization */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h2>Initialization</h2>
         <p>
           LoRA uses a careful initialization strategy to ensure training begins from the original
           pre-trained model:
         </p>
-        <ul>
-          <li>
-            <strong>A</strong> is initialized from a Gaussian distribution (random small values)
-          </li>
-          <li>
-            <strong>B</strong> is initialized to <strong>zero</strong>
-          </li>
-        </ul>
-        <p>
+        <Equation
+          math="\text{At init: } B = \mathbf{0} \implies \Delta W = B \cdot A = \mathbf{0}"
+          accentColor="accent-lora"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-lora">B=0</span> — ensures the model starts identical to the pre-trained checkpoint</div>
+          <div><span className="text-accent-lora">A</span> — initialized from Gaussian (non-zero) so gradients can flow from the start</div>
+          <div><span className="text-accent-lora">ΔW = B·A</span> — training gradually learns this task-specific delta</div>
+        </div>
+        <p className="mt-4">
           Since B = 0 at initialization, ΔW = B·A = 0. The model starts identical to the
-          pre-trained model and gradually learns the low-rank update. This is crucial — a
-          non-zero ΔW at initialization would corrupt the pre-trained representations before
-          training even begins.
+          pre-trained model. This is crucial — a non-zero ΔW at initialization would corrupt
+          the pre-trained representations before training even begins.
         </p>
       </section>
 
-      {/* Section 4: Zero Additional Latency */}
+      {/* Section 5: Zero Additional Latency */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h2>Inference: Zero Additional Latency</h2>
         <p>
           One of LoRA&apos;s killer features is that it adds <strong>no inference overhead</strong>.
-          After training, the adapter can be merged into the base weights:
-        </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#fbbf24]">
-          W_merged = W₀ + (α/r) · B · A
-        </pre>
-        <p>
-          This produces a standard weight matrix with the exact same shape as W₀. At inference
-          time, W_merged is used in place of W₀ — the model architecture is unchanged, and no
-          extra matrix multiplications are needed. The adapter cost is paid once at merge time,
-          not at every forward pass.
+          After training, the adapter can be merged into the base weights, producing a standard
+          weight matrix with the exact same shape as W₀. At inference time, the merged weight is
+          used in place of W₀ — the model architecture is unchanged, and no extra matrix
+          multiplications are needed.
         </p>
       </section>
 
-      {/* Section 5: Variants */}
+      {/* Section 6: Variants */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h2>Variants</h2>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
               <tr className="border-b border-white/10">
-                <th className="text-left py-2 pr-6 text-[#fbbf24]">Variant</th>
+                <th className="text-left py-2 pr-6 text-accent-lora">Variant</th>
                 <th className="text-left py-2 pr-6 text-text-secondary">Key Idea</th>
                 <th className="text-left py-2 text-text-secondary">Benefit</th>
               </tr>

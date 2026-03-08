@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import MQASimulation from '@/components/simulations/attention/MQASimulation';
+import Equation from '@/components/math/Equation';
 
 export default function MultiQueryAttentionPage() {
   return (
@@ -14,12 +15,21 @@ export default function MultiQueryAttentionPage() {
         <p>
           During autoregressive generation each new token must attend to all previous tokens.
           To avoid recomputing K and V for prior tokens at every step, we <em>cache</em> them.
-          With standard Multi-Head Attention this KV cache grows to:
+          With standard Multi-Head Attention this KV cache grows as follows:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-cyan-300">
-          size = 2 &times; n &times; d_head &times; h &times; L &times; 2 bytes (FP16)
-        </pre>
-        <p>
+        <Equation
+          math="\text{MHA: } 2 \cdot n \cdot d_k \cdot h \cdot L \cdot 2\text{ bytes} \qquad \text{MQA: } 2 \cdot n \cdot d_k \cdot 1 \cdot L \cdot 2\text{ bytes}"
+          accentColor="accent-attention"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-attention">n</span> — sequence length (grows during generation)</div>
+          <div><span className="text-accent-attention">d_k</span> — head dimension</div>
+          <div><span className="text-accent-attention">h</span> — number of query heads</div>
+          <div><span className="text-accent-attention">L</span> — number of transformer layers</div>
+          <div><span className="text-accent-attention">Factor of 2</span> — for K and V; factor of 2 bytes for FP16</div>
+          <div><span className="text-accent-attention">MQA reduces by h×</span> — e.g., 64× for LLaMA 2 70B</div>
+        </div>
+        <p className="mt-4">
           For LLaMA 2 70B (h=64, d_head=128, L=80) at n=4096 tokens that is roughly{' '}
           <strong>10.7 GB</strong> — just for the KV cache, per batch element. At long context
           lengths (32k+) this becomes the dominant memory cost and limits throughput.
@@ -30,11 +40,22 @@ export default function MultiQueryAttentionPage() {
         <p>
           Multi-Query Attention (Shazeer, 2019) shares a <strong>single</strong> K matrix and a
           single V matrix across all query heads. Each query head still has its own projection,
-          but they all attend the same keys and values. This reduces KV cache by a factor of h:
+          but they all attend the same keys and values:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-cyan-300">{`MHA: head_i = Attention(Q_i, K_i, V_i)  — separate K,V per head
-MQA: head_i = Attention(Q_i, K, V)       — shared K,V`}</pre>
-        <p>
+        <Equation
+          math="\text{MHA: head}_i = \text{Attention}(XW_i^Q,\ XW_i^K,\ XW_i^V) \quad \text{separate } K,V \text{ per head}"
+          accentColor="accent-attention"
+        />
+        <Equation
+          math="\text{MQA: head}_i = \text{Attention}(XW_i^Q,\ XW^K,\ XW^V) \quad \text{shared } K,V"
+          accentColor="accent-attention"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-attention">W_i^K, W_i^V</span> — per-head key/value projections in MHA (h sets of matrices)</div>
+          <div><span className="text-accent-attention">W^K, W^V</span> — single shared key/value projections in MQA (1 set, reused across all heads)</div>
+          <div><span className="text-accent-attention">Q projections</span> — remain per-head in MQA</div>
+        </div>
+        <p className="mt-4">
           For LLaMA 2 70B this gives a 64&times; reduction — from 10.7 GB down to{' '}
           <strong>167 MB</strong>. Inference throughput improves significantly because memory
           bandwidth is the bottleneck during decoding.

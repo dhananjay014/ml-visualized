@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import MHASimulation from '@/components/simulations/attention/MHASimulation';
+import Equation from '@/components/math/Equation';
 
 export default function MultiHeadAttentionPage() {
   return (
@@ -20,9 +21,17 @@ export default function MultiHeadAttentionPage() {
           with near-zero gradients. Softmax normalizes each row into a probability distribution,
           and the weighted sum of values produces the output:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-cyan-300">
-          Attention(Q,K,V) = softmax(QK&#7488; / &radic;d_k) &middot; V
-        </pre>
+        <Equation
+          math="\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V"
+          accentColor="accent-attention"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-attention">Q ∈ ℝ^(n×d_k)</span> — query matrix (what each token is looking for)</div>
+          <div><span className="text-accent-attention">K ∈ ℝ^(n×d_k)</span> — key matrix (what each token advertises as its content)</div>
+          <div><span className="text-accent-attention">V ∈ ℝ^(n×d_v)</span> — value matrix (the actual information each token carries)</div>
+          <div><span className="text-accent-attention">d_k</span> — key dimension; √d_k scaling prevents softmax saturation in high dimensions</div>
+          <div><span className="text-accent-attention">QK^T</span> — raw attention scores: dot products measuring query-key compatibility</div>
+        </div>
 
         {/* Section 2: Why Multiple Heads */}
         <h3>Why Multiple Heads?</h3>
@@ -35,19 +44,39 @@ export default function MultiHeadAttentionPage() {
           heads, giving each head d_k = d_model / h dimensions. All head outputs are concatenated
           and projected back:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-cyan-300">
-          MultiHead(Q,K,V) = Concat(head&#8321;,&hellip;,head_h) &middot; W&#7512;
-        </pre>
+        <Equation
+          math="\text{MultiHead}(Q,K,V) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h)\,W^O"
+          accentColor="accent-attention"
+        />
+        <Equation
+          math="\text{head}_i = \text{Attention}(QW_i^Q,\, KW_i^K,\, VW_i^V)"
+          accentColor="accent-attention"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-attention">h</span> — number of heads (splits d_model into h parallel subspaces)</div>
+          <div><span className="text-accent-attention">W_i^Q, W_i^K, W_i^V ∈ ℝ^(d_model × d_k)</span> — per-head projection matrices (learned)</div>
+          <div><span className="text-accent-attention">W^O ∈ ℝ^(hd_v × d_model)</span> — output projection that combines all head outputs</div>
+          <div><span className="text-accent-attention">d_k = d_v = d_model/h</span> — each head operates in a lower-dimensional subspace</div>
+        </div>
 
         {/* Section 3: Complexity */}
         <h3>Complexity</h3>
         <p>
-          Multi-head attention has <strong>O(n&sup2;&middot;d)</strong> time and memory complexity
-          per layer, where n is the sequence length. The n&times;n attention matrix is the
-          bottleneck — for a 32k-token sequence with d_model=4096, this amounts to roughly 4 GB
-          per layer in FP16. This quadratic cost motivates efficient variants like Flash Attention,
-          which computes the same result in O(n) memory using tiling.
+          Multi-head attention has quadratic time and memory complexity per layer, where n is the
+          sequence length. The n×n attention matrix is the bottleneck — for a 32k-token sequence
+          with d_model=4096, this amounts to roughly 4 GB per layer in FP16. This quadratic cost
+          motivates efficient variants like Flash Attention, which computes the same result in O(n)
+          memory using tiling.
         </p>
+        <Equation
+          math="\text{Time: } O(n^2 d) \qquad \text{Memory: } O(n^2 h)"
+          accentColor="accent-attention"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-attention">n</span> — sequence length; the n² factor is the bottleneck for long sequences</div>
+          <div><span className="text-accent-attention">n×n attention matrix</span> — must be computed and stored for each of the h heads</div>
+          <div><span className="text-accent-attention">O(n²) memory</span> — what Flash Attention eliminates through tiling</div>
+        </div>
 
         {/* Section 4: Numerical Example */}
         <h3>Numerical Example</h3>

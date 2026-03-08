@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import FlashAttentionSimulation from '@/components/simulations/attention/FlashAttentionSimulation';
+import Equation from '@/components/math/Equation';
 
 export default function FlashAttentionPage() {
   return (
@@ -18,6 +19,15 @@ export default function FlashAttentionPage() {
           operations, is the true bottleneck. Modern GPUs are compute-bound only when data can be
           kept on-chip; the long trip to HBM and back drains most of the time budget.
         </p>
+        <Equation
+          math="\text{Standard attention: } O(n^2) \text{ HBM} \qquad \text{Flash Attention: } O(n) \text{ HBM}"
+          accentColor="accent-attention"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-attention">O(n²)</span> — must store the full n×n attention matrix in off-chip HBM</div>
+          <div><span className="text-accent-attention">O(n)</span> — only stores the output O, running max m, and sum ℓ (all length-n vectors)</div>
+          <div><span className="text-accent-attention">n=4096</span> — O(n²) vs O(n) means 16M vs 4K values per head</div>
+        </div>
 
         {/* Section 2: GPU Memory Hierarchy */}
         <h3>GPU Memory Hierarchy</h3>
@@ -29,28 +39,27 @@ export default function FlashAttentionPage() {
           fit entirely on-chip — every byte read from HBM is used fully before writing back.
         </p>
 
-        {/* Section 3: The Algorithm */}
-        <h3>The Algorithm</h3>
+        {/* Section 3: Online Softmax */}
+        <h3>Online Softmax Update Rule</h3>
         <p>
           Flash Attention tiles Q, K, and V into blocks. For each Q tile, it iterates over all
-          K, V tiles, computes a tile of the raw attention scores, and uses{' '}
-          <strong>online softmax</strong> to accumulate into the output O — all without ever
-          materializing the full n×n matrix:
+          K, V tiles and uses <strong>online softmax</strong> to accumulate into the output
+          without ever materializing the full n×n matrix. The key update equations are:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-cyan-300">
-{`For each Q tile i:
-  For each K,V tile j:
-    Load Q_i, K_j, V_j into SRAM
-    S_ij = Q_i × K_jᵀ  (tile of scores)
-    Update running m, l (online softmax)
-    Accumulate into output O_i`}
-        </pre>
-        <p>
-          Online softmax maintains a running maximum m and a running sum l. When a new block
-          arrives with a higher maximum, the previously accumulated sum is rescaled by
-          exp(m_old − m_new) before adding the new block. This ensures numerical stability and
-          exact equivalence to standard softmax.
-        </p>
+        <Equation
+          math="m_{\text{new}} = \max(m_{\text{old}},\ \max_j x_j)"
+          accentColor="accent-attention"
+        />
+        <Equation
+          math="\ell_{\text{new}} = \ell_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + \sum_j e^{x_j - m_{\text{new}}}"
+          accentColor="accent-attention"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-attention">m</span> — running maximum of all values seen so far (for numerical stability)</div>
+          <div><span className="text-accent-attention">ℓ</span> — running sum of exp(x - m) values (denominator for softmax)</div>
+          <div><span className="text-accent-attention">exp(m_old - m_new)</span> — rescaling factor that corrects the old sum when a new max is found</div>
+          <div><span className="text-accent-attention">Final result</span> — softmax(x_i) = exp(x_i - m_final) / ℓ_final</div>
+        </div>
 
         {/* Section 4: Impact */}
         <h3>Impact</h3>
