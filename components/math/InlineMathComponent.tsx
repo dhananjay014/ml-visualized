@@ -3,9 +3,9 @@
 import dynamic from "next/dynamic";
 
 const InlineMathKatex = dynamic(
-  () => import("react-katex").then((mod) => mod.InlineMath),
+  () => import("react-katex").then((mod) => mod.InlineMath) as any,
   { ssr: false }
-);
+) as React.ComponentType<{ math: string }>;
 
 interface InlineMathProps {
   math: string;

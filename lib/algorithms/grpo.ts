@@ -32,7 +32,7 @@ export function computeGroupAdvantages(rewards: number[]): {
 
 /**
  * Return the 8 preset outputs for "What is 24 * 17?"
- * with pre-computed advantages (mean=0.65, std≈0.534).
+ * with pre-computed advantages (mean=0.65, std≈0.517, population std).
  */
 export function getDefaultOutputs(): GRPOOutput[] {
   const outputs: Omit<GRPOOutput, "advantage">[] = [

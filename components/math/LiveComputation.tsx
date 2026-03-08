@@ -4,9 +4,9 @@ import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 
 const BlockMath = dynamic(
-  () => import("react-katex").then((mod) => mod.BlockMath),
+  () => import("react-katex").then((mod) => mod.BlockMath) as any,
   { ssr: false }
-);
+) as React.ComponentType<{ math: string }>;
 
 interface ComputationStep {
   label: string;

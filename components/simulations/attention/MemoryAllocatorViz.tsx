@@ -23,9 +23,7 @@ const SEQ_COLORS: Record<number, { bg: string; border: string; text: string; lab
 const WASTED_STYLE = { bg: 'rgba(30,41,59,0.5)', border: '#1e293b', text: '#475569' };
 const FREE_STYLE = { bg: 'rgba(15,23,42,0.4)', border: '#0f172a', text: '#334155' };
 
-const MAX_SEQ_LEN = Math.max(...SEQUENCES.map((s) => s.tokens.length)); // 6, pad to next block: 8
-const TRADITIONAL_BLOCKS_PER_SEQ = Math.ceil(MAX_SEQ_LEN / BLOCK_SIZE); // 2 blocks each = 8 blocks
-// Actually let's use 16 tokens max (4 blocks each) to show more waste as per the spec
+// Use 16 tokens max (4 blocks each) to show more waste as per the spec
 const TRAD_MAX = 16; // 4 blocks each
 const TRAD_BLOCKS_PER_SEQ = TRAD_MAX / BLOCK_SIZE; // 4 blocks
 

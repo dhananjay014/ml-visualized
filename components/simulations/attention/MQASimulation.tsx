@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { computeKVCacheSize } from '@/lib/algorithms/attention';
 
 const NUM_HEADS = 8;

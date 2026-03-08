@@ -4,7 +4,7 @@
  * Pure algorithm logic — no React/UI code.
  */
 
-import { Matrix, matMul, transpose, zeros } from "../utils/matrix";
+import { Matrix, matMul, transpose } from "../utils/matrix";
 import { softmax } from "../utils/softmax";
 
 // ── Scaled Dot-Product Attention ─────────────────────────────────────────────
@@ -179,7 +179,7 @@ export function computeKVCacheSize(
  * Example: values=[1,4,2,5], blockSize=2
  *   Block1 [1,4]: m=-inf→4, l=0→1.0498
  *   Block2 [2,5]: m=4→5, l=1.0498→1.4360
- *   Final softmax: [0.0124, 0.2559, 0.0347, 0.6966]
+ *   Final softmax: [0.0128, 0.2562, 0.0347, 0.6964]
  */
 export function onlineSoftmaxStep(
   values: number[],

@@ -5,8 +5,6 @@ import {
   initLoRA,
   setTrainedWeights,
   computeDeltaW,
-  computeForwardPass,
-  getParameterCount,
   LoRAState,
 } from '@/lib/algorithms/lora';
 import MatrixDecompositionViz from './MatrixDecompositionViz';
@@ -23,14 +21,12 @@ function SliderField({
   min,
   max,
   onChange,
-  accent = 'amber',
 }: {
   label: string;
   value: number;
   min: number;
   max: number;
   onChange: (v: number) => void;
-  accent?: string;
 }) {
   return (
     <div className="flex items-center gap-4">
@@ -72,7 +68,6 @@ export default function LoRASimulation() {
 
   // Walkthrough data
   const { steps: deltaWSteps } = computeDeltaW(loraState);
-  const forwardPass = computeForwardPass(loraState, INPUT_VEC);
   const step0 = deltaWSteps[0]; // ΔW[0,0]
   const scale = loraState.alpha / loraState.rank;
   const w00 = loraState.w0[0][0];

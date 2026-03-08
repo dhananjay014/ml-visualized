@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { LoRAState, computeForwardPass } from '@/lib/algorithms/lora';
 import { motion, animate } from 'framer-motion';
 
