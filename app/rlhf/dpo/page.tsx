@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import DPOSimulation from '@/components/simulations/rlhf/DPOSimulation';
+import Equation from '@/components/math/Equation';
 
 export default function DPOPage() {
   return (
@@ -22,9 +23,16 @@ export default function DPOPage() {
           divergence constraint from the reference policy — has a <strong>closed-form solution</strong>.
           The optimal policy can be written directly as:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#818cf8]">
-          π*(y|x) = π_ref(y|x) · exp(r(x,y)/β) / Z(x)
-        </pre>
+        <Equation
+          math="\pi^*(y|x) = \frac{1}{Z(x)}\,\pi_{\text{ref}}(y|x)\,\exp\!\left(\frac{r(x,y)}{\beta}\right)"
+          accentColor="accent-rlhf"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-rlhf">π*(y|x)</span> — optimal policy that maximizes reward subject to KL constraint</div>
+          <div><span className="text-accent-rlhf">Z(x)</span> = Σ_y π_ref(y|x)·exp(r(x,y)/β) — partition function (intractable to compute)</div>
+          <div><span className="text-accent-rlhf">r(x,y)</span> — reward for response y given prompt x</div>
+          <div><span className="text-accent-rlhf">β</span> — temperature controlling deviation from reference</div>
+        </div>
         <p>
           Instead of approximating r(x,y) with a reward model then running RL, DPO rearranges this
           equation to express the reward in terms of the policy ratio, and directly optimises the
@@ -39,18 +47,29 @@ export default function DPOPage() {
           Under the <strong>Bradley-Terry preference model</strong>, the probability that humans
           prefer response y_w over y_l is:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#818cf8]">
-          p(y_w ≻ y_l | x) = σ(r(x,y_w) - r(x,y_l))
-        </pre>
+        <Equation
+          math="p(y_w \succ y_l \mid x) = \sigma\!\left(r(x,y_w) - r(x,y_l)\right)"
+          accentColor="accent-rlhf"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-rlhf">y_w</span> — preferred (winning) response</div>
+          <div><span className="text-accent-rlhf">y_l</span> — rejected (losing) response</div>
+          <div><span className="text-accent-rlhf">σ</span> — sigmoid function, maps score difference to probability [0,1]</div>
+        </div>
         <p>
           Crucially, when we substitute the optimal policy expression for r(x,y), the partition
           function Z(x) — which is intractable — <strong>cancels out</strong> in the difference.
           This gives us the DPO loss:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#818cf8]">
-{`L_DPO = -E[log σ(β(log π_θ(y_w|x)/π_ref(y_w|x)
-                  - log π_θ(y_l|x)/π_ref(y_l|x)))]`}
-        </pre>
+        <Equation
+          math="\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x,y_w,y_l)}\!\left[\log\sigma\!\left(\beta\left(\log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right)\right]"
+          accentColor="accent-rlhf"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-rlhf">β</span> — controls how strongly the model is penalized for deviating from the reference</div>
+          <div><span className="text-accent-rlhf">π_θ(y|x) / π_ref(y|x)</span> — probability ratio: how much the trained policy has moved from reference</div>
+          <div>The Z(x) partition function cancels in the difference, making this tractable</div>
+        </div>
         <p>
           This is a standard binary cross-entropy loss — easy to implement, no RL required.
           The model is trained on pairs (y_w, y_l) of preferred and rejected responses.
@@ -63,9 +82,14 @@ export default function DPOPage() {
         <p>
           Even though DPO trains no explicit reward model, the trained policy implicitly defines one:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#818cf8]">
-          r̂(x, y) = β · log(π_θ(y|x) / π_ref(y|x))
-        </pre>
+        <Equation
+          math="\hat{r}(x,y) = \beta\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}"
+          accentColor="accent-rlhf"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div>The trained DPO policy implicitly defines this reward without ever explicitly learning one</div>
+          <div><span className="text-accent-rlhf">β</span> scales the implicit reward — higher β = sharper discrimination</div>
+        </div>
         <p>
           This implicit reward can be extracted after training and used for evaluation, ranking
           candidate responses, or even training a downstream reward model. The β parameter

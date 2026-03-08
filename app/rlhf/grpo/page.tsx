@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import GRPOSimulation from '@/components/simulations/rlhf/GRPOSimulation';
+import Equation from '@/components/math/Equation';
 import Link from 'next/link';
 
 export default function GRPOPage() {
@@ -40,9 +41,16 @@ export default function GRPOPage() {
               <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary mb-2">
                 Advantage Formula
               </div>
-              <pre className="font-mono text-sm text-accent-rlhf overflow-x-auto">
-                {`Â_i = (R_i - mean(R)) / std(R)`}
-              </pre>
+              <Equation
+                math="\hat{A}_i = \frac{R_i - \mu_R}{\sigma_R}"
+                accentColor="accent-rlhf"
+              />
+              <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+                <div><span className="text-accent-rlhf">R_i</span> — reward score for the i-th output in the group</div>
+                <div><span className="text-accent-rlhf">μ_R</span> = (1/G)·Σ R_i — mean reward over the group</div>
+                <div><span className="text-accent-rlhf">σ_R</span> — standard deviation of rewards within the group (population std)</div>
+                <div><span className="text-accent-rlhf">G</span> — group size (typically 8-16 outputs sampled per prompt)</div>
+              </div>
             </div>
             <p className="mt-3">
               For example, with 8 outputs whose rewards are [1.0, 1.2, 0.8, 0.0, 0.0, 1.2, 1.0,
@@ -64,13 +72,16 @@ export default function GRPOPage() {
               <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary mb-2">
                 GRPO Objective
               </div>
-              <pre className="font-mono text-xs text-accent-rlhf overflow-x-auto leading-relaxed">
-                {`J_GRPO(θ) = (1/G) Σ (1/|y_i|) Σ [ min(r_t · Â_i, clip(r_t, 1-ε, 1+ε) · Â_i) ] - β·KL`}
-              </pre>
-              <p className="text-xs text-text-secondary mt-2">
-                r_t = π_θ / π_ref (probability ratio) &nbsp;|&nbsp; ε = clipping threshold
-                &nbsp;|&nbsp; β = KL penalty coefficient
-              </p>
+              <Equation
+                math="J_{\text{GRPO}}(\theta) = \frac{1}{G}\sum_{i=1}^{G}\frac{1}{|y_i|}\sum_{t=1}^{|y_i|}\left[\min\!\left(r_{i,t}(\theta)\hat{A}_i,\ \text{clip}(r_{i,t}(\theta), 1-\varepsilon, 1+\varepsilon)\hat{A}_i\right)\right] - \beta D_{KL}(\pi_\theta \| \pi_{\text{ref}})"
+                accentColor="accent-rlhf"
+              />
+              <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+                <div><span className="text-accent-rlhf">r_&#123;i,t&#125;(θ)</span> = π_θ(a_t|...) / π_old(a_t|...) — per-token probability ratio for output i</div>
+                <div><span className="text-accent-rlhf">|y_i|</span> — length of the i-th output (normalizes for length)</div>
+                <div><span className="text-accent-rlhf">ε</span> — PPO clipping threshold</div>
+                <div><span className="text-accent-rlhf">β·D_KL</span> — KL penalty to prevent the policy from drifting too far from the reference</div>
+              </div>
             </div>
           </div>
 

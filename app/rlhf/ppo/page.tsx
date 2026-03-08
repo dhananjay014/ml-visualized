@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import PPOSimulation from '@/components/simulations/rlhf/PPOSimulation';
+import Equation from '@/components/math/Equation';
 
 export default function PPOPage() {
   return (
@@ -46,9 +47,15 @@ export default function PPOPage() {
           drastically in a single step, leading to instability.
         </p>
         <p>The clipped surrogate objective is:</p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#818cf8]">
-          L^CLIP(θ) = E[min(r_t·Â_t, clip(r_t, 1-ε, 1+ε)·Â_t)]
-        </pre>
+        <Equation
+          math="L^{CLIP}(\theta) = \mathbb{E}_t\left[\min\left(r_t(\theta)\hat{A}_t,\ \text{clip}\!\left(r_t(\theta), 1-\varepsilon, 1+\varepsilon\right)\hat{A}_t\right)\right]"
+          accentColor="accent-rlhf"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-rlhf">r_t(θ)</span> = π_θ(a_t|s_t) / π_&#123;θ_old&#125;(a_t|s_t) — probability ratio (new vs old policy)</div>
+          <div><span className="text-accent-rlhf">Â_t</span> — advantage estimate (positive = better than expected, negative = worse)</div>
+          <div><span className="text-accent-rlhf">ε</span> — clip range (typically 0.2), defines the trust region</div>
+        </div>
         <p>
           <strong>Numerical example:</strong> With r_t = 1.667, A_t = +2.0, ε = 0.2:
         </p>
@@ -73,9 +80,16 @@ export default function PPOPage() {
           <strong>Generalised Advantage Estimation (GAE)</strong>, a λ-weighted combination of
           n-step returns:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#818cf8]">
-          Â_t^GAE = Σ(γλ)^k · δ_&#123;t+k&#125;  where δ_t = r_t + γV(s_&#123;t+1&#125;) - V(s_t)
-        </pre>
+        <Equation
+          math="\hat{A}_t^{\text{GAE}} = \sum_{k=0}^{T-t}(\gamma\lambda)^k \delta_{t+k}, \quad \delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)"
+          accentColor="accent-rlhf"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-rlhf">γ</span> — discount factor (0.9-0.99), weights future rewards</div>
+          <div><span className="text-accent-rlhf">λ</span> — GAE parameter (0=low variance/high bias, 1=high variance/low bias)</div>
+          <div><span className="text-accent-rlhf">δ_t</span> — TD error: difference between predicted and actual value</div>
+          <div><span className="text-accent-rlhf">V(s)</span> — value function estimate</div>
+        </div>
         <p>
           The λ parameter interpolates between high-bias (λ=0, just the value function estimate)
           and high-variance (λ=1, full Monte Carlo returns). Values around λ=0.95 are typical,
@@ -90,9 +104,16 @@ export default function PPOPage() {
           To prevent the policy from diverging too far from the reference SFT model, a KL penalty
           is added to the reward:
         </p>
-        <pre className="bg-surface p-4 rounded font-mono text-sm text-[#818cf8]">
-          total_reward = r(x, y) - β · KL(π_θ || π_ref)
-        </pre>
+        <Equation
+          math="\text{total\_reward}(x,y) = r_\phi(x,y) - \beta \cdot D_{KL}\!\left(\pi_\theta \| \pi_{\text{ref}}\right)"
+          accentColor="accent-rlhf"
+        />
+        <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+          <div><span className="text-accent-rlhf">r_φ(x,y)</span> — reward model score for response y to prompt x</div>
+          <div><span className="text-accent-rlhf">β</span> — KL penalty coefficient (typically 0.01-0.1)</div>
+          <div><span className="text-accent-rlhf">π_ref</span> — reference policy (the SFT model, kept frozen)</div>
+          <div><span className="text-accent-rlhf">D_KL</span> — KL divergence, measures how far the policy has moved from the reference</div>
+        </div>
         <p>
           The coefficient β controls the strength of this regularisation:
         </p>

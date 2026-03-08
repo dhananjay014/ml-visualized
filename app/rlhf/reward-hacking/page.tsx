@@ -1,5 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
 import RewardHackingSimulation from '@/components/simulations/rlhf/RewardHackingSimulation';
+import Equation from '@/components/math/Equation';
 import Link from 'next/link';
 
 export default function RewardHackingPage() {
@@ -82,13 +83,15 @@ export default function RewardHackingPage() {
               The approximate scaling law follows:
             </p>
             <div className="rounded-xl border border-white/10 bg-black/30 p-4 mt-3">
-              <pre className="font-mono text-sm text-accent-rlhf overflow-x-auto">
-                {`gold_score ≈ d · √KL - c · KL\n\nProxy reward ≈ α · √KL  (monotonically increasing)`}
-              </pre>
-              <p className="text-xs text-text-secondary mt-2">
-                The quadratic penalty term c·KL causes true quality to peak then decline —
-                the classic over-optimization signature.
-              </p>
+              <Equation
+                math="\text{gold\_score} \approx d\sqrt{D_{KL}} - c \cdot D_{KL}"
+                accentColor="accent-rlhf"
+              />
+              <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+                <div><span className="text-accent-rlhf">d</span> — coefficient of genuine improvement (scales with quality of preference data)</div>
+                <div><span className="text-accent-rlhf">c</span> — over-optimization coefficient (penalty for excessive KL)</div>
+                <div>The peak occurs at D_KL = (d/2c)², beyond which true quality decreases</div>
+              </div>
             </div>
           </div>
 
@@ -102,13 +105,16 @@ export default function RewardHackingPage() {
               divergence:
             </p>
             <div className="rounded-xl border border-white/10 bg-black/30 p-4 mt-3">
-              <pre className="font-mono text-sm text-accent-rlhf overflow-x-auto">
-                {`total_reward = r̂(x,y) - β · KL(π_θ || π_ref)`}
-              </pre>
-              <p className="text-xs text-text-secondary mt-2">
-                β = KL penalty coefficient &nbsp;|&nbsp; r̂ = proxy reward model
-                &nbsp;|&nbsp; π_ref = reference (SFT) model
-              </p>
+              <Equation
+                math="\text{total\_reward}(x,y) = \hat{r}(x,y) - \beta \cdot D_{KL}\!\left(\pi_\theta \| \pi_{\text{ref}}\right)"
+                accentColor="accent-rlhf"
+              />
+              <div className="mt-2 space-y-1 text-sm text-text-secondary font-mono">
+                <div><span className="text-accent-rlhf">r̂(x,y)</span> — proxy reward model score (imperfect estimate of human preference)</div>
+                <div><span className="text-accent-rlhf">β</span> — KL penalty coefficient: higher β = more conservative, less reward hacking</div>
+                <div><span className="text-accent-rlhf">D_KL</span> — KL divergence: measures how far the trained policy has moved from the reference</div>
+                <div>The optimal policy balances maximizing r̂ against the cost of diverging from π_ref</div>
+              </div>
             </div>
             <p className="mt-3">
               Additional mitigations include:{' '}
