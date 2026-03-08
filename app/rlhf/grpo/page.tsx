@@ -1,0 +1,128 @@
+import PageShell from '@/components/layout/PageShell';
+import GRPOSimulation from '@/components/simulations/rlhf/GRPOSimulation';
+import Link from 'next/link';
+
+export default function GRPOPage() {
+  return (
+    <PageShell
+      title="GRPO — Group Relative Policy Optimization"
+      subtitle="Eliminates the value network via group-based advantage"
+      accentColor="accent-rlhf"
+    >
+      <div className="space-y-8">
+        {/* Explanatory text */}
+        <div className="space-y-6 text-text-secondary leading-relaxed">
+          {/* 1. Origin */}
+          <div>
+            <h2 className="text-base font-semibold text-text-primary mb-2">Origin</h2>
+            <p>
+              GRPO was used to train{' '}
+              <strong className="text-text-primary">DeepSeek-R1</strong>, a frontier reasoning
+              model. Its key innovation is eliminating the critic (value network) that PPO requires.
+              In standard PPO, a separate value network must be trained to estimate state values — a
+              network that is often as large as the policy itself, doubling memory and compute.
+              GRPO sidesteps this entirely by using the group of sampled outputs as its own baseline.
+            </p>
+          </div>
+
+          {/* 2. How It Works */}
+          <div>
+            <h2 className="text-base font-semibold text-text-primary mb-2">How It Works</h2>
+            <p>
+              For a given prompt, GRPO samples{' '}
+              <strong className="text-text-primary">G outputs</strong> from the current policy.
+              Each output is scored by a reward model or a rule-based verifier (e.g., for math,
+              the answer is simply checked for correctness). The scores are then{' '}
+              <strong className="text-text-primary">normalized within the group</strong> — and the
+              normalized score becomes the advantage directly. No value network is needed.
+            </p>
+            <div className="rounded-xl border border-white/10 bg-black/30 p-4 mt-3">
+              <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary mb-2">
+                Advantage Formula
+              </div>
+              <pre className="font-mono text-sm text-accent-rlhf overflow-x-auto">
+                {`Â_i = (R_i - mean(R)) / std(R)`}
+              </pre>
+            </div>
+            <p className="mt-3">
+              For example, with 8 outputs whose rewards are [1.0, 1.2, 0.8, 0.0, 0.0, 1.2, 1.0,
+              0.0]: mean = 0.65, std ≈ 0.534. Each reward is shifted by the mean and divided by the
+              std, producing advantages in the range roughly [−1.22, +1.03]. Correct outputs receive
+              positive advantages (reinforced), wrong outputs receive negative ones (penalized).
+            </p>
+          </div>
+
+          {/* 3. The GRPO Objective */}
+          <div>
+            <h2 className="text-base font-semibold text-text-primary mb-2">The GRPO Objective</h2>
+            <p>
+              The training objective mirrors PPO clipping but applies the group advantage
+              rather than a critic-estimated advantage. A KL penalty term keeps the policy close
+              to the reference model (preventing reward hacking).
+            </p>
+            <div className="rounded-xl border border-white/10 bg-black/30 p-4 mt-3">
+              <div className="text-xs font-semibold uppercase tracking-wide text-text-secondary mb-2">
+                GRPO Objective
+              </div>
+              <pre className="font-mono text-xs text-accent-rlhf overflow-x-auto leading-relaxed">
+                {`J_GRPO(θ) = (1/G) Σ (1/|y_i|) Σ [ min(r_t · Â_i, clip(r_t, 1-ε, 1+ε) · Â_i) ] - β·KL`}
+              </pre>
+              <p className="text-xs text-text-secondary mt-2">
+                r_t = π_θ / π_ref (probability ratio) &nbsp;|&nbsp; ε = clipping threshold
+                &nbsp;|&nbsp; β = KL penalty coefficient
+              </p>
+            </div>
+          </div>
+
+          {/* 4. GRPO vs PPO */}
+          <div>
+            <h2 className="text-base font-semibold text-text-primary mb-2">GRPO vs PPO</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border border-white/10 rounded-xl overflow-hidden">
+                <thead>
+                  <tr className="bg-white/5">
+                    <th className="text-left px-4 py-2 text-text-secondary font-medium">Property</th>
+                    <th className="text-left px-4 py-2 text-text-secondary font-medium">PPO</th>
+                    <th className="text-left px-4 py-2 text-green-400 font-medium">GRPO</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {[
+                    ['Reward model needed', 'Yes', 'Optional (verifier ok)'],
+                    ['Value network', 'Yes', 'No'],
+                    ['Models in memory', '4 models', '2 models'],
+                    ['Memory usage', '~100%', '~50%'],
+                    ['Best for', 'General tasks', 'Verifiable tasks (math/code)'],
+                  ].map(([prop, ppo, grpo]) => (
+                    <tr key={prop} className="hover:bg-white/5 transition-colors">
+                      <td className="px-4 py-2 text-text-secondary">{prop}</td>
+                      <td className="px-4 py-2 text-text-primary">{ppo}</td>
+                      <td className="px-4 py-2 text-green-400 font-medium">{grpo}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* Simulation */}
+        <GRPOSimulation />
+
+        {/* Links */}
+        <div className="flex flex-wrap gap-3 pt-2 border-t border-white/10">
+          <span className="text-xs text-text-secondary">Related:</span>
+          <Link href="/rlhf/ppo" className="text-xs text-accent-rlhf hover:underline">
+            PPO
+          </Link>
+          <Link href="/rlhf/dpo" className="text-xs text-accent-rlhf hover:underline">
+            DPO
+          </Link>
+          <Link href="/rlhf/reward-hacking" className="text-xs text-accent-rlhf hover:underline">
+            Reward Hacking
+          </Link>
+        </div>
+      </div>
+    </PageShell>
+  );
+}
