@@ -1,7 +1,8 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import MCTSSimulation from '@/components/simulations/rl/MCTSSimulation';
 import Equation from '@/components/math/Equation';
-import Link from 'next/link';
 
 export default function MCTSPage() {
   return (
@@ -11,6 +12,19 @@ export default function MCTSPage() {
       accentColor="accent-rl"
     >
       <div className="space-y-8">
+        <LearningGuide
+          accentColor="accent-rl"
+          plainEnglish="Monte Carlo Tree Search does not learn one fixed policy up front. It plans by repeatedly simulating possible futures and spending more search effort on promising branches."
+          whyItMatters="It highlights a different route to intelligence: instead of compressing experience into weights, you can think at decision time by searching."
+          mentalModel="Imagine a best-first brainstorming tree. Each pass expands one idea, tests it with a rollout, then sends the result back up the path."
+          watchFor={[
+            "How selection balances good-looking nodes and under-explored nodes through UCB.",
+            "How expansion and rollout add new evidence instead of immediately searching the full tree.",
+            "How backpropagation in MCTS means propagating search statistics, not neural-network gradients.",
+          ]}
+          commonConfusion="Backpropagation here means updating win and visit counts along the search path. It is unrelated to backpropagation through neural-network layers."
+        />
+
         {/* Explanatory text */}
         <div className="space-y-4 text-text-secondary leading-relaxed">
           <p>
@@ -99,16 +113,21 @@ export default function MCTSPage() {
         {/* Simulation */}
         <MCTSSimulation />
 
-        {/* Links */}
-        <div className="flex flex-wrap gap-3 pt-2 border-t border-white/10">
-          <span className="text-xs text-text-secondary">Related:</span>
-          <Link href="/rl/dqn" className="text-xs text-accent-rl hover:underline">
-            DQN
-          </Link>
-          <Link href="/rl/actor-critic" className="text-xs text-accent-rl hover:underline">
-            Actor-Critic
-          </Link>
-        </div>
+        <RelatedConcepts
+          accentColor="accent-rl"
+          items={[
+            {
+              href: "/rl/dqn",
+              label: "DQN",
+              description: "Compare explicit planning at decision time with learning a reusable value function ahead of time.",
+            },
+            {
+              href: "/rl/actor-critic",
+              label: "Actor-Critic",
+              description: "Compare tree-search planning with a learned policy-and-value pair.",
+            },
+          ]}
+        />
       </div>
     </PageShell>
   );

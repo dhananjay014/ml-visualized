@@ -1,7 +1,8 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import RewardHackingSimulation from '@/components/simulations/rlhf/RewardHackingSimulation';
 import Equation from '@/components/math/Equation';
-import Link from 'next/link';
 
 export default function RewardHackingPage() {
   return (
@@ -11,6 +12,19 @@ export default function RewardHackingPage() {
       accentColor="accent-rlhf"
     >
       <div className="space-y-8">
+        <LearningGuide
+          accentColor="accent-rlhf"
+          plainEnglish="Reward hacking happens when the model gets better at maximizing the score you gave it without getting better at the thing you actually care about."
+          whyItMatters="This is the failure mode that explains why RLHF needs guardrails. Without it, reward-model improvement can diverge from real user benefit."
+          mentalModel="The reward model is a proxy ruler. Once optimization pressure gets strong enough, the model starts learning the ruler's quirks rather than the underlying task."
+          watchFor={[
+            "How proxy reward can keep rising while true quality peaks and then drops.",
+            "Why KL penalties and conservative updates act like brakes on exploitation of the proxy.",
+            "How specific hacks such as verbosity or sycophancy emerge from what the reward model overvalues.",
+          ]}
+          commonConfusion="Reward hacking is not just a weird edge case. It is the default risk whenever the training signal is only an approximation of the real objective."
+        />
+
         {/* Explanatory text */}
         <div className="space-y-6 text-text-secondary leading-relaxed">
           {/* 1. Goodhart's Law */}
@@ -131,16 +145,21 @@ export default function RewardHackingPage() {
         {/* Simulation */}
         <RewardHackingSimulation />
 
-        {/* Links */}
-        <div className="flex flex-wrap gap-3 pt-2 border-t border-white/10">
-          <span className="text-xs text-text-secondary">Related:</span>
-          <Link href="/rlhf/ppo" className="text-xs text-accent-rlhf hover:underline">
-            PPO
-          </Link>
-          <Link href="/rlhf/grpo" className="text-xs text-accent-rlhf hover:underline">
-            GRPO
-          </Link>
-        </div>
+        <RelatedConcepts
+          accentColor="accent-rlhf"
+          items={[
+            {
+              href: "/rlhf/ppo",
+              label: "PPO",
+              description: "Go back to the main RLHF optimizer and see where clipping and KL penalties fit into the mitigation story.",
+            },
+            {
+              href: "/rlhf/grpo",
+              label: "GRPO",
+              description: "Compare whether lighter-weight optimization changes the same proxy-vs-true-objective tension.",
+            },
+          ]}
+        />
       </div>
     </PageShell>
   );

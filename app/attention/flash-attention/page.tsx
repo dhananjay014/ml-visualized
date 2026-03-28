@@ -1,4 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import FlashAttentionSimulation from '@/components/simulations/attention/FlashAttentionSimulation';
 import Equation from '@/components/math/Equation';
 
@@ -9,6 +11,19 @@ export default function FlashAttentionPage() {
       subtitle="IO-aware exact attention that never materializes the n×n matrix"
       accentColor="accent-attention"
     >
+      <LearningGuide
+        accentColor="accent-attention"
+        plainEnglish="Flash Attention computes the same attention result as standard attention, but it reorganizes the computation so the huge score matrix never has to live in slow GPU memory."
+        whyItMatters="It is one of the clearest examples of systems work changing model performance without changing model math. The algorithm is exact; the speedup comes from memory layout and tiling."
+        mentalModel="Instead of dumping the whole attention matrix into off-chip memory, process one tile at a time and keep only the running information needed to finish the softmax."
+        watchFor={[
+          "How tiles move through fast SRAM instead of writing the full n x n score matrix to HBM.",
+          "How the running max and running sum preserve numerically stable softmax across tiles.",
+          "Why this optimization changes memory traffic far more than it changes FLOP count.",
+        ]}
+        commonConfusion="Flash Attention does not approximate attention by default. The point is exact attention with a much better memory-access pattern."
+      />
+
       {/* Section 1: The Problem */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h3>The Problem</h3>
@@ -76,18 +91,21 @@ export default function FlashAttentionPage() {
       {/* Simulation */}
       <FlashAttentionSimulation />
 
-      {/* Related links */}
-      <section className="mt-8 border-t border-white/10 pt-6">
-        <p className="text-text-secondary text-sm">
-          Related:{' '}
-          <a href="/attention/multi-head" className="ml-2 text-accent-attention hover:underline">
-            Multi-Head Attention
-          </a>
-          <a href="/attention/paged-attention" className="ml-2 text-accent-attention hover:underline">
-            PagedAttention
-          </a>
-        </p>
-      </section>
+      <RelatedConcepts
+        accentColor="accent-attention"
+        items={[
+          {
+            href: "/attention/multi-head",
+            label: "Multi-Head Attention",
+            description: "Return to the base mechanism if you want to separate the attention math from the kernel optimization.",
+          },
+          {
+            href: "/attention/paged-attention",
+            label: "PagedAttention",
+            description: "Compare a compute-kernel optimization with a serving-time memory-management optimization for the KV cache.",
+          },
+        ]}
+      />
     </PageShell>
   );
 }

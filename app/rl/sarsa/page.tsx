@@ -1,4 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import SarsaSimulation from '@/components/simulations/rl/SarsaSimulation';
 import Equation from '@/components/math/Equation';
 
@@ -9,6 +11,19 @@ export default function SarsaPage() {
       subtitle="On-policy temporal difference learning"
       accentColor="accent-rl"
     >
+      <LearningGuide
+        accentColor="accent-rl"
+        plainEnglish="SARSA learns from the move the agent actually takes next, so its updates reflect real exploratory behavior instead of an idealized perfect future."
+        whyItMatters="It shows why behavior during training matters. If exploration can be dangerous, an algorithm that accounts for that danger can learn safer policies."
+        mentalModel="Imagine an agent walking near a cliff while knowing it sometimes slips into random exploration. SARSA bakes that risk directly into its value estimates."
+        watchFor={[
+          "How the next chosen action a' appears inside the update instead of a max over actions.",
+          "How the learned path stays farther from the cliff because exploration risk is part of the policy.",
+          "How SARSA and Q-Learning diverge even when they start from the same experiences.",
+        ]}
+        commonConfusion="SARSA can look more conservative than Q-Learning because it is evaluating the behavior policy, not the hypothetical optimal policy."
+      />
+
       {/* Introduction */}
       <section className="mb-8 prose prose-invert max-w-none">
         <p>
@@ -89,18 +104,21 @@ export default function SarsaPage() {
       {/* Simulation */}
       <SarsaSimulation />
 
-      {/* Related algorithms */}
-      <section className="mt-8 border-t border-white/10 pt-6">
-        <p className="text-text-secondary text-sm">
-          Compare with:{' '}
-          <a href="/rl/q-learning" className="ml-2 text-accent-rl hover:underline">
-            Q-Learning (off-policy)
-          </a>
-          <a href="/rl/dqn" className="ml-2 text-accent-rl hover:underline">
-            DQN (deep Q-networks)
-          </a>
-        </p>
-      </section>
+      <RelatedConcepts
+        accentColor="accent-rl"
+        items={[
+          {
+            href: "/rl/q-learning",
+            label: "Q-Learning",
+            description: "Compare SARSA's actual-next-action update with the off-policy max backup.",
+          },
+          {
+            href: "/rl/dqn",
+            label: "DQN",
+            description: "See how these temporal-difference ideas scale once a neural network replaces the table.",
+          },
+        ]}
+      />
     </PageShell>
   );
 }

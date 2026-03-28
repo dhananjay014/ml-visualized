@@ -23,13 +23,11 @@ function toSvgY(val: number, yMax: number): number {
   return PAD.top + plotH - (val / yMax) * plotH;
 }
 
-export default function OverOptimizationCurve({ beta, playing }: Props) {
-  const [currentStep, setCurrentStep] = useState(STEPS - 1);
+function OverOptimizationCurveInner({ beta, playing }: Props) {
+  const [currentStep, setCurrentStep] = useState(playing ? 0 : STEPS - 1);
 
-  // Reset animation when playing starts
   useEffect(() => {
     if (!playing) return;
-    setCurrentStep(0);
     let step = 0;
     const id = setInterval(() => {
       step += 1;
@@ -38,11 +36,6 @@ export default function OverOptimizationCurve({ beta, playing }: Props) {
     }, 30);
     return () => clearInterval(id);
   }, [playing]);
-
-  // When not playing and beta changes, show full curve
-  useEffect(() => {
-    if (!playing) setCurrentStep(STEPS - 1);
-  }, [beta, playing]);
 
   const { klValues, proxyReward, trueQuality, sweetSpot } =
     generateOverOptimizationCurve(beta, STEPS);
@@ -250,5 +243,14 @@ export default function OverOptimizationCurve({ beta, playing }: Props) {
         </g>
       </svg>
     </div>
+  );
+}
+
+export default function OverOptimizationCurve(props: Props) {
+  return (
+    <OverOptimizationCurveInner
+      key={`${props.beta}-${props.playing ? 'playing' : 'idle'}`}
+      {...props}
+    />
   );
 }

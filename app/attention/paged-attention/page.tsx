@@ -1,4 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import PagedAttentionSimulation from '@/components/simulations/attention/PagedAttentionSimulation';
 import Equation from '@/components/math/Equation';
 
@@ -9,6 +11,19 @@ export default function PagedAttentionPage() {
       subtitle="Virtual memory for the KV cache — eliminate 60-80% memory waste"
       accentColor="accent-attention"
     >
+      <LearningGuide
+        accentColor="accent-attention"
+        plainEnglish="PagedAttention stores the KV cache in fixed-size blocks so requests no longer need one large contiguous reservation in GPU memory."
+        whyItMatters="It explains why modern LLM serving stacks can handle more concurrent requests without changing the model itself. The gain comes from smarter cache allocation."
+        mentalModel="Treat the KV cache like operating-system virtual memory: logical token positions map to physical blocks through a table, so memory can be packed tightly."
+        watchFor={[
+          "How fixed-size blocks eliminate most internal fragmentation.",
+          "Why only the last block of a sequence can be partially wasted.",
+          "How copy-on-write sharing helps beam search and parallel sampling reuse the same prompt prefix.",
+        ]}
+        commonConfusion="PagedAttention is about serving and memory allocation, not about changing how the attention weights are computed."
+      />
+
       {/* Section 1: The Problem */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h3>The Problem</h3>
@@ -79,24 +94,21 @@ export default function PagedAttentionPage() {
       {/* Simulation */}
       <PagedAttentionSimulation />
 
-      {/* Related links */}
-      <section className="mt-8 border-t border-white/10 pt-6">
-        <p className="text-text-secondary text-sm">
-          Related:{' '}
-          <a
-            href="/attention/flash-attention"
-            className="ml-2 text-accent-attention hover:underline"
-          >
-            Flash Attention
-          </a>
-          <a
-            href="/attention/multi-query"
-            className="ml-2 text-accent-attention hover:underline"
-          >
-            Multi-Query Attention
-          </a>
-        </p>
-      </section>
+      <RelatedConcepts
+        accentColor="accent-attention"
+        items={[
+          {
+            href: "/attention/flash-attention",
+            label: "Flash Attention",
+            description: "Compare serving-side KV-cache management with kernel-side attention-memory optimization.",
+          },
+          {
+            href: "/attention/multi-query",
+            label: "Multi-Query Attention",
+            description: "Compare two different ways of shrinking inference memory cost: shared K/V heads versus paged cache allocation.",
+          },
+        ]}
+      />
     </PageShell>
   );
 }

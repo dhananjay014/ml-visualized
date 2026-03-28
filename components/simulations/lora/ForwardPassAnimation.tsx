@@ -135,7 +135,6 @@ export default function ForwardPassAnimation({ loraState, inputVec }: ForwardPas
     ? Y_MAIN + (Y_LORA - Y_MAIN) * (progress / 0.15)
     : Y_LORA;
 
-  const fmt = (v: number) => v.toFixed(3);
   const fmtVec = (v: number[]) => '[' + v.map(x => x.toFixed(2)).join(', ') + ']';
 
   return (

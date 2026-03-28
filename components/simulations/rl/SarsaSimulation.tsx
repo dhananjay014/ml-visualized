@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import GridWorldCanvas from './GridWorldCanvas';
 import PlayPauseStep from '@/components/controls/PlayPauseStep';
 import ParamSlider from '@/components/controls/ParamSlider';
@@ -35,12 +35,9 @@ export default function SarsaSimulation() {
   const [showArrows, setShowArrows] = useState(true);
   const [showQValues, setShowQValues] = useState(false);
 
-  const paramsRef = useRef(params);
-  paramsRef.current = params;
-
   const handleStep = useCallback(() => {
     setQlState(prev => {
-      let next = qLearningStep(prev, world, paramsRef.current);
+      let next = qLearningStep(prev, world, params);
       if (next.done) {
         next = {
           ...initQLearning(world),
@@ -53,7 +50,7 @@ export default function SarsaSimulation() {
     });
 
     setSarsaState(prev => {
-      let next = sarsaStep(prev, world, paramsRef.current);
+      let next = sarsaStep(prev, world, params);
       if (next.done) {
         // Start new SARSA episode — need to pick next action from new start
         const newState = initSARSA(world);
@@ -66,7 +63,7 @@ export default function SarsaSimulation() {
       }
       return next;
     });
-  }, []);
+  }, [params]);
 
   useEffect(() => {
     if (!isPlaying) return;

@@ -1,4 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import MHASimulation from '@/components/simulations/attention/MHASimulation';
 import Equation from '@/components/math/Equation';
 
@@ -9,6 +11,19 @@ export default function MultiHeadAttentionPage() {
       subtitle="Parallel attention heads learning different relationships"
       accentColor="accent-attention"
     >
+      <LearningGuide
+        accentColor="accent-attention"
+        plainEnglish="Multi-head attention lets each token look at other tokens through several different learned lenses at the same time."
+        whyItMatters="It is the foundation for the rest of the attention section. Flash Attention, Multi-Query Attention, and PagedAttention all make more sense once this base mechanism is clear."
+        mentalModel="Each head is a specialized pattern detector with its own Q, K, and V projections. The model runs them in parallel and combines their outputs."
+        watchFor={[
+          "How Q and K create similarity scores, while V carries the information that gets mixed.",
+          "Why scaling by sqrt(d_k) keeps the softmax from becoming too sharp.",
+          "How multiple heads create multiple attention maps instead of one monolithic view.",
+        ]}
+        commonConfusion="The heads do not look at different parts of the sequence by rule. They learn different relationship types because they have different projection matrices."
+      />
+
       {/* Section 1: Scaled Dot-Product Attention */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h3>Scaled Dot-Product Attention</h3>
@@ -97,18 +112,21 @@ export default function MultiHeadAttentionPage() {
       {/* Simulation */}
       <MHASimulation />
 
-      {/* Related links */}
-      <section className="mt-8 border-t border-white/10 pt-6">
-        <p className="text-text-secondary text-sm">
-          Compare with:{' '}
-          <a href="/attention/multi-query" className="ml-2 text-accent-attention hover:underline">
-            Multi-Query Attention
-          </a>
-          <a href="/attention/flash" className="ml-2 text-accent-attention hover:underline">
-            Flash Attention
-          </a>
-        </p>
-      </section>
+      <RelatedConcepts
+        accentColor="accent-attention"
+        items={[
+          {
+            href: "/attention/multi-query",
+            label: "Multi-Query Attention",
+            description: "Compare full multi-head flexibility with the shared-KV variant used to shrink the KV cache.",
+          },
+          {
+            href: "/attention/flash-attention",
+            label: "Flash Attention",
+            description: "Keep the same exact attention result, but learn how modern kernels avoid materializing the huge score matrix.",
+          },
+        ]}
+      />
     </PageShell>
   );
 }

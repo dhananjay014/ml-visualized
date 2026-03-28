@@ -1,7 +1,8 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import ActorCriticSimulation from '@/components/simulations/rl/ActorCriticSimulation';
 import Equation from '@/components/math/Equation';
-import Link from 'next/link';
 
 export default function ActorCriticPage() {
   return (
@@ -11,6 +12,19 @@ export default function ActorCriticPage() {
       accentColor="accent-rl"
     >
       <div className="space-y-8">
+        <LearningGuide
+          accentColor="accent-rl"
+          plainEnglish="Actor-Critic splits the job in two: the actor chooses actions, and the critic estimates how good the current state is so the actor's updates are less noisy."
+          whyItMatters="It explains the standard compromise in modern RL: keep direct policy learning, but borrow bootstrapped value estimates to make training practical."
+          mentalModel="Picture a student and a coach. The student acts, the coach gives quick feedback on whether that action beat expectations, and both improve together."
+          watchFor={[
+            "How the advantage becomes the teaching signal shared between actor and critic.",
+            "How the critic update resembles a TD value-learning step.",
+            "How this page sits between REINFORCE and PPO in both intuition and math.",
+          ]}
+          commonConfusion="The critic is not choosing the action. It only estimates value so the actor can update with lower variance."
+        />
+
         {/* Explanatory text */}
         <div className="space-y-4 text-text-secondary leading-relaxed">
           <p>
@@ -106,19 +120,26 @@ export default function ActorCriticPage() {
         {/* Simulation */}
         <ActorCriticSimulation />
 
-        {/* Links */}
-        <div className="flex flex-wrap gap-3 pt-2 border-t border-white/10">
-          <span className="text-xs text-text-secondary">Related:</span>
-          <Link href="/rl/policy-gradient" className="text-xs text-accent-rl hover:underline">
-            REINFORCE
-          </Link>
-          <Link href="/rl/ppo" className="text-xs text-accent-rl hover:underline">
-            PPO
-          </Link>
-          <Link href="/rl/mcts" className="text-xs text-accent-rl hover:underline">
-            MCTS
-          </Link>
-        </div>
+        <RelatedConcepts
+          accentColor="accent-rl"
+          items={[
+            {
+              href: "/rl/policy-gradient",
+              label: "REINFORCE",
+              description: "Compare Actor-Critic with the higher-variance Monte Carlo policy-gradient baseline.",
+            },
+            {
+              href: "/rlhf/ppo",
+              label: "PPO In RLHF",
+              description: "See how clipped policy updates build on the actor-critic intuition in large-model training.",
+            },
+            {
+              href: "/rl/mcts",
+              label: "MCTS",
+              description: "Switch from learning a policy to explicitly planning over simulated futures.",
+            },
+          ]}
+        />
       </div>
     </PageShell>
   );

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 
 interface AnimatedMatrixProps {
   data: number[][];
@@ -25,8 +25,12 @@ function Cell({
   cellSize: number;
 }) {
   const prevValue = useRef(value);
-  const changed = prevValue.current !== value;
-  prevValue.current = value;
+  const [changed, setChanged] = useState(false);
+
+  useEffect(() => {
+    setChanged(prevValue.current !== value);
+    prevValue.current = value;
+  }, [value]);
 
   const bgColor = colorScale ? colorScale(value) : undefined;
 

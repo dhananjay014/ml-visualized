@@ -1,4 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import LoRASimulation from '@/components/simulations/lora/LoRASimulation';
 import Equation from '@/components/math/Equation';
 import Link from 'next/link';
@@ -10,6 +12,19 @@ export default function LoRAPage() {
       subtitle="Fine-tune large models by training only tiny adapter matrices"
       accentColor="accent-lora"
     >
+      <LearningGuide
+        accentColor="accent-lora"
+        plainEnglish="LoRA keeps the big pre-trained weights frozen and learns a much smaller update that is factorized into two low-rank matrices."
+        whyItMatters="It explains why modern fine-tuning can be cheap enough to do on limited hardware while still preserving the base model."
+        mentalModel="Instead of rewriting the whole weight matrix, LoRA writes a compact patch file that can be merged into the original weights later."
+        watchFor={[
+          "How the adapter path runs in parallel with the frozen base path during the forward pass.",
+          "Why rank r controls the tradeoff between expressiveness and parameter count.",
+          "How zero-initializing one adapter matrix keeps the model identical to the base model at the start.",
+        ]}
+        commonConfusion="LoRA does not change what the layer does conceptually. It changes how the weight update is represented so fine-tuning becomes efficient."
+      />
+
       {/* Section 1: Core Insight */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h2>The Core Insight</h2>
@@ -183,6 +198,22 @@ export default function LoRAPage() {
           </Link>
         </div>
       </section>
+
+      <RelatedConcepts
+        accentColor="accent-lora"
+        items={[
+          {
+            href: "/attention/multi-head",
+            label: "Multi-Head Attention",
+            description: "Understand the transformer projection matrices that LoRA usually adapts.",
+          },
+          {
+            href: "/attention/flash-attention",
+            label: "Flash Attention",
+            description: "Pair efficient fine-tuning with efficient attention to understand two different bottlenecks in modern LLM systems.",
+          },
+        ]}
+      />
     </PageShell>
   );
 }

@@ -127,7 +127,7 @@ export default function GRPOSimulation() {
               Group Scoring Dashboard
             </h3>
             <p className="text-xs text-text-secondary mt-0.5">
-              Prompt: <span className="font-mono text-text-primary">"What is 24 * 17?"</span>
+              Prompt: <span className="font-mono text-text-primary">&quot;What is 24 * 17?&quot;</span>
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">

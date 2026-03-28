@@ -3,10 +3,17 @@
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 
+type KatexMathProps = {
+  math: string;
+};
+
 const BlockMath = dynamic(
-  () => import("react-katex").then((mod) => mod.BlockMath) as any,
+  () =>
+    import("react-katex").then(
+      (mod) => mod.BlockMath as React.ComponentType<KatexMathProps>
+    ),
   { ssr: false }
-) as React.ComponentType<{ math: string }>;
+) as React.ComponentType<KatexMathProps>;
 
 interface ComputationStep {
   label: string;

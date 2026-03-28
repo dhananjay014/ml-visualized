@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   initReinforce,
@@ -112,23 +112,11 @@ export default function ReinforceSimulation() {
   const [rewardA0, setRewardA0] = useState(3.0);
   const [rewardA1, setRewardA1] = useState(5.0);
 
-  const rfStateRef = useRef(rfState);
-  const alphaRef = useRef(alpha);
-  const useBaselineRef = useRef(useBaseline);
-  const rewardA0Ref = useRef(rewardA0);
-  const rewardA1Ref = useRef(rewardA1);
-
-  rfStateRef.current = rfState;
-  alphaRef.current = alpha;
-  useBaselineRef.current = useBaseline;
-  rewardA0Ref.current = rewardA0;
-  rewardA1Ref.current = rewardA1;
-
   const handleStep = useCallback(() => {
     setRfState(prev => {
       const policy = computePolicy(prev.theta);
       const action = sampleAction(policy);
-      const reward = action === 0 ? rewardA0Ref.current : rewardA1Ref.current;
+      const reward = action === 0 ? rewardA0 : rewardA1;
 
       // Add to episode history
       const withHistory: ReinforceState = {
@@ -139,7 +127,7 @@ export default function ReinforceSimulation() {
       // Compute gradient for display (using current step's values)
       const totalReturn = withHistory.episodeHistory.reduce((s, h) => s + h.reward, 0);
       const baseline =
-        useBaselineRef.current && prev.episodeReturns.length > 0
+        useBaseline && prev.episodeReturns.length > 0
           ? prev.episodeReturns.reduce((a, b) => a + b, 0) / prev.episodeReturns.length
           : undefined;
 
@@ -150,9 +138,9 @@ export default function ReinforceSimulation() {
       setLastReturn(totalReturn);
 
       // Update policy after each step (single-step episode for simplicity)
-      return updatePolicy(withHistory, alphaRef.current, useBaselineRef.current);
+      return updatePolicy(withHistory, alpha, useBaseline);
     });
-  }, []);
+  }, [alpha, rewardA0, rewardA1, useBaseline]);
 
   useEffect(() => {
     if (!isPlaying) return;

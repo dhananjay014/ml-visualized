@@ -79,7 +79,7 @@ export default function Sidebar() {
             ML Visualized
           </Link>
           <p className="mt-1 text-xs text-text-secondary">
-            Interactive ML Simulations
+            Guided ML simulations. Use the homepage if you want a recommended starting path.
           </p>
         </div>
 
@@ -93,6 +93,9 @@ export default function Sidebar() {
               >
                 {group.title}
               </h3>
+              <p className="mb-2 px-3 text-xs leading-5 text-text-secondary">
+                {group.description}
+              </p>
               <ul className="space-y-0.5">
                 {group.items.map((item) => {
                   const isActive = pathname === item.href;

@@ -1,4 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import QLearningSimulation from '@/components/simulations/rl/QLearningSimulation';
 import Equation from '@/components/math/Equation';
 
@@ -9,6 +11,19 @@ export default function QLearningPage() {
       subtitle="Off-policy temporal difference learning"
       accentColor="accent-rl"
     >
+      <LearningGuide
+        accentColor="accent-rl"
+        plainEnglish="Q-Learning learns a running score for every state-action pair by asking a simple question after each move: was this move better or worse than I expected?"
+        whyItMatters="It is the clearest entry point into reinforcement learning because it exposes the full feedback loop: act, get reward, revise belief, repeat."
+        mentalModel="Think of the Q-table as a draft map of the world. Every transition slightly edits one cell of that map using the best future value the agent can currently imagine."
+        watchFor={[
+          "How the TD error flips sign when the outcome is better or worse than expected.",
+          "How epsilon-greedy exploration keeps the agent from getting stuck with an incomplete map.",
+          "How the max over next-state actions makes Q-Learning optimistic about the future.",
+        ]}
+        commonConfusion="Q-Learning does not update toward the action the agent actually took next. It updates toward the best next action it believes is available."
+      />
+
       {/* Introduction */}
       <section className="mb-8 prose prose-invert max-w-none">
         <p>
@@ -72,18 +87,21 @@ export default function QLearningPage() {
       {/* Simulation */}
       <QLearningSimulation />
 
-      {/* Related algorithms */}
-      <section className="mt-8 border-t border-white/10 pt-6">
-        <p className="text-text-secondary text-sm">
-          Compare with:{' '}
-          <a href="/rl/sarsa" className="ml-2 text-accent-rl hover:underline">
-            SARSA (on-policy)
-          </a>
-          <a href="/rl/dqn" className="ml-2 text-accent-rl hover:underline">
-            DQN (deep Q-networks)
-          </a>
-        </p>
-      </section>
+      <RelatedConcepts
+        accentColor="accent-rl"
+        items={[
+          {
+            href: "/rl/sarsa",
+            label: "SARSA",
+            description: "Compare how on-policy learning updates toward the action the agent will actually take next.",
+          },
+          {
+            href: "/rl/dqn",
+            label: "DQN",
+            description: "See what changes when the Q-table is replaced with a neural network and replay buffer.",
+          },
+        ]}
+      />
     </PageShell>
   );
 }

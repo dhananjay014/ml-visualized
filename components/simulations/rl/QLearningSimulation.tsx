@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import GridWorldCanvas from './GridWorldCanvas';
 import PlayPauseStep from '@/components/controls/PlayPauseStep';
 import ParamSlider from '@/components/controls/ParamSlider';
@@ -24,14 +24,9 @@ export default function QLearningSimulation() {
   const [showArrows, setShowArrows] = useState(true);
   const [showQValues, setShowQValues] = useState(true);
 
-  const simStateRef = useRef(simState);
-  const paramsRef = useRef(params);
-  simStateRef.current = simState;
-  paramsRef.current = params;
-
   const handleStep = useCallback(() => {
     setSimState(prev => {
-      let next = qLearningStep(prev, world, paramsRef.current);
+      let next = qLearningStep(prev, world, params);
       if (next.done) {
         // Start new episode
         next = {
@@ -43,7 +38,7 @@ export default function QLearningSimulation() {
       }
       return next;
     });
-  }, []);
+  }, [params]);
 
   useEffect(() => {
     if (!isPlaying) return;

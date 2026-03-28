@@ -1,4 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import PPOSimulation from '@/components/simulations/rlhf/PPOSimulation';
 import Equation from '@/components/math/Equation';
 
@@ -9,6 +11,19 @@ export default function PPOPage() {
       subtitle="Stable RLHF training with clipped surrogate objective"
       accentColor="accent-rlhf"
     >
+      <LearningGuide
+        accentColor="accent-rlhf"
+        plainEnglish="PPO improves a policy in small, controlled steps so the model gets better according to the reward signal without drifting too far in one update."
+        whyItMatters="It is the classic RLHF optimization loop. If you understand PPO, the rest of the RLHF stack starts to look like a set of stability mechanisms around direct policy improvement."
+        mentalModel="Treat PPO like a safety rail on gradient ascent. The model is allowed to move toward better outputs, but the clip and KL penalty stop it from sprinting off the edge."
+        watchFor={[
+          "How the probability ratio measures how much the policy changed since the previous snapshot.",
+          "How clipping matters only when the update becomes too aggressive.",
+          "How the KL term protects useful language behavior learned during supervised fine-tuning.",
+        ]}
+        commonConfusion="PPO is not trying to freeze the model. It is trying to keep each update local enough that learning stays stable."
+      />
+
       {/* Section 1: The RLHF Pipeline */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h2>The RLHF Pipeline</h2>
@@ -138,21 +153,26 @@ export default function PPOPage() {
         <PPOSimulation />
       </section>
 
-      {/* Related links */}
-      <section className="mt-8 border-t border-white/10 pt-6">
-        <p className="text-text-secondary text-sm">
-          Compare with:{' '}
-          <a href="/rlhf/dpo" className="ml-2 text-accent-rlhf hover:underline">
-            DPO (Direct Preference Optimization)
-          </a>
-          <a href="/rlhf/grpo" className="ml-2 text-accent-rlhf hover:underline">
-            GRPO (Group Relative Policy Optimization)
-          </a>
-          <a href="/rlhf/reward-hacking" className="ml-2 text-accent-rlhf hover:underline">
-            Reward Hacking
-          </a>
-        </p>
-      </section>
+      <RelatedConcepts
+        accentColor="accent-rlhf"
+        items={[
+          {
+            href: "/rlhf/dpo",
+            label: "DPO",
+            description: "Compare PPO's online RL loop with a direct preference-loss formulation that skips the reward model.",
+          },
+          {
+            href: "/rlhf/grpo",
+            label: "GRPO",
+            description: "See how PPO-style clipping survives even when the critic is removed and group-relative rewards replace it.",
+          },
+          {
+            href: "/rlhf/reward-hacking",
+            label: "Reward Hacking",
+            description: "Use this page to understand why PPO needs KL penalties and careful reward design in the first place.",
+          },
+        ]}
+      />
     </PageShell>
   );
 }

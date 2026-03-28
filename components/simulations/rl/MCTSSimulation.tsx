@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   createRoot,
   mctsIteration,
@@ -246,14 +246,8 @@ export default function MCTSSimulation() {
   const [iteration, setIteration] = useState(0);
   const [activePhase, setActivePhase] = useState<Phase | null>(null);
 
-  const playRef = useRef(isPlaying);
-  playRef.current = isPlaying;
-
-  const rootRef = useRef(root);
-  rootRef.current = root;
-
   const handleStep = useCallback(() => {
-    const { root: newRoot, result } = mctsIteration(rootRef.current, explorationC);
+    const { root: newRoot, result } = mctsIteration(root, explorationC);
     setRoot(newRoot);
     setLastResult(result);
     setIteration(i => i + 1);
@@ -264,7 +258,7 @@ export default function MCTSSimulation() {
     setTimeout(() => setActivePhase('simulation'), 400 / speed);
     setTimeout(() => setActivePhase('backprop'), 600 / speed);
     setTimeout(() => setActivePhase(null), 900 / speed);
-  }, [explorationC, speed]);
+  }, [explorationC, root, speed]);
 
   useEffect(() => {
     if (!isPlaying) return;

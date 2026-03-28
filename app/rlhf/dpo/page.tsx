@@ -1,4 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import DPOSimulation from '@/components/simulations/rlhf/DPOSimulation';
 import Equation from '@/components/math/Equation';
 
@@ -9,6 +11,19 @@ export default function DPOPage() {
       subtitle="Eliminates the reward model entirely"
       accentColor="accent-rlhf"
     >
+      <LearningGuide
+        accentColor="accent-rlhf"
+        plainEnglish="DPO trains the model to prefer the chosen answer over the rejected one directly, without first fitting a separate reward model and then running PPO."
+        whyItMatters="It is the simplest modern way to understand preference optimization. The page shows how a seemingly complex RLHF objective can collapse into a supervised-style loss."
+        mentalModel="Think of DPO as turning pairwise preferences into a tug-of-war between two responses. The winning response is pulled up relative to the losing one and relative to the reference model."
+        watchFor={[
+          "How the reference policy anchors the update so preferences do not become unconstrained.",
+          "How the winning-minus-losing log-ratio replaces an explicit learned reward model.",
+          "How the loss is easier to optimize than PPO because it behaves like a standard classification objective.",
+        ]}
+        commonConfusion="DPO does not ignore reward entirely. It absorbs the reward-model logic into the relative policy-ratio objective."
+      />
+
       {/* Section 1: The Key Insight */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h2>The Key Insight</h2>
@@ -155,18 +170,21 @@ export default function DPOPage() {
         <DPOSimulation />
       </section>
 
-      {/* Related links */}
-      <section className="mt-8 border-t border-white/10 pt-6">
-        <p className="text-text-secondary text-sm">
-          Compare with:{' '}
-          <a href="/rlhf/ppo" className="ml-2 text-accent-rlhf hover:underline">
-            PPO (Proximal Policy Optimization)
-          </a>
-          <a href="/rlhf/grpo" className="ml-2 text-accent-rlhf hover:underline">
-            GRPO (Group Relative Policy Optimization)
-          </a>
-        </p>
-      </section>
+      <RelatedConcepts
+        accentColor="accent-rlhf"
+        items={[
+          {
+            href: "/rlhf/ppo",
+            label: "PPO",
+            description: "Compare this direct objective with the heavier reward-model-plus-RL pipeline.",
+          },
+          {
+            href: "/rlhf/grpo",
+            label: "GRPO",
+            description: "See another route to simpler RLHF training that removes the critic instead of removing the RL loop.",
+          },
+        ]}
+      />
     </PageShell>
   );
 }

@@ -21,7 +21,7 @@ export default function PageShell({
   const borderClass = accentBorderMap[accentColor] || "border-white";
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8 md:px-10 md:py-12">
+    <div className="mx-auto max-w-6xl px-6 py-8 md:px-10 md:py-12">
       <header className="mb-8">
         <h1
           className={`border-b-2 ${borderClass} inline-block pb-2 text-3xl font-bold text-text-primary`}
@@ -29,6 +29,10 @@ export default function PageShell({
           {title}
         </h1>
         <p className="mt-3 text-lg text-text-secondary">{subtitle}</p>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-text-secondary">
+          Read the summary cards first, then use the simulation to connect the equation to the
+          behavior. The goal is to build an intuition you can reuse, not to memorize symbols.
+        </p>
       </header>
       <div>{children}</div>
     </div>

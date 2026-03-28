@@ -1,7 +1,8 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import ReinforceSimulation from '@/components/simulations/rl/ReinforceSimulation';
 import Equation from '@/components/math/Equation';
-import Link from 'next/link';
 
 export default function PolicyGradientPage() {
   return (
@@ -11,6 +12,19 @@ export default function PolicyGradientPage() {
       accentColor="accent-rl"
     >
       <div className="space-y-8">
+        <LearningGuide
+          accentColor="accent-rl"
+          plainEnglish="Policy gradient methods stop estimating action values first and instead directly push up the probability of actions that led to good outcomes."
+          whyItMatters="This is the cleanest way to understand direct policy optimization, which later shows up again in Actor-Critic, PPO, and RLHF."
+          mentalModel="Treat the policy like a distribution you can reshape. Good trajectories tug probability mass toward themselves; bad ones push it away."
+          watchFor={[
+            "How the return G_t scales the log-probability gradient instead of appearing as a regression target.",
+            "Why full-episode returns make REINFORCE unbiased but noisy.",
+            "How a baseline changes variance without changing the expected gradient direction.",
+          ]}
+          commonConfusion="The gradient is not trying to predict rewards directly. It is changing action probabilities in proportion to how good the sampled outcome was."
+        />
+
         {/* Explanatory text */}
         <div className="space-y-4 text-text-secondary leading-relaxed">
           <p>
@@ -97,22 +111,21 @@ export default function PolicyGradientPage() {
         {/* Simulation */}
         <ReinforceSimulation />
 
-        {/* Links */}
-        <div className="flex flex-wrap gap-3 pt-2 border-t border-white/10">
-          <span className="text-xs text-text-secondary">Related:</span>
-          <Link
-            href="/rl/actor-critic"
-            className="text-xs text-accent-rl hover:underline"
-          >
-            Actor-Critic
-          </Link>
-          <Link
-            href="/rlhf/ppo"
-            className="text-xs text-accent-rl hover:underline"
-          >
-            PPO
-          </Link>
-        </div>
+        <RelatedConcepts
+          accentColor="accent-rl"
+          items={[
+            {
+              href: "/rl/actor-critic",
+              label: "Actor-Critic",
+              description: "See how a critic lowers variance by replacing noisy returns with a learned baseline.",
+            },
+            {
+              href: "/rlhf/ppo",
+              label: "PPO In RLHF",
+              description: "Follow this direct-policy-learning thread into the clipped objective used for language-model fine-tuning.",
+            },
+          ]}
+        />
       </div>
     </PageShell>
   );

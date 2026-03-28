@@ -1,4 +1,6 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import MQASimulation from '@/components/simulations/attention/MQASimulation';
 import Equation from '@/components/math/Equation';
 
@@ -9,6 +11,19 @@ export default function MultiQueryAttentionPage() {
       subtitle="Shared key-value heads for efficient inference"
       accentColor="accent-attention"
     >
+      <LearningGuide
+        accentColor="accent-attention"
+        plainEnglish="Multi-Query Attention keeps many query heads but makes them share the same keys and values so decoding uses far less memory."
+        whyItMatters="It explains one of the main inference-time optimizations in large language models: reducing KV-cache cost without fully giving up attention quality."
+        mentalModel="Think of many readers asking different questions about the same shared memory shelf instead of each reader storing their own copy of the shelf."
+        watchFor={[
+          "How only K and V are shared while query projections stay separate.",
+          "Why the KV cache shrinks with the number of heads you stop duplicating.",
+          "How GQA sits between full MHA and full MQA as a quality-efficiency compromise.",
+        ]}
+        commonConfusion="MQA is mainly an inference optimization. The goal is not to change the attention equation's logic, but to reduce the memory footprint of cached keys and values."
+      />
+
       {/* Section 1: The KV Cache Problem */}
       <section className="mb-8 prose prose-invert max-w-none">
         <h3>The KV Cache Problem</h3>
@@ -99,18 +114,21 @@ export default function MultiQueryAttentionPage() {
       {/* Simulation */}
       <MQASimulation />
 
-      {/* Related links */}
-      <section className="mt-8 border-t border-white/10 pt-6">
-        <p className="text-text-secondary text-sm">
-          Compare with:{' '}
-          <a href="/attention/multi-head" className="ml-2 text-accent-attention hover:underline">
-            Multi-Head Attention
-          </a>
-          <a href="/attention/flash" className="ml-2 text-accent-attention hover:underline">
-            Flash Attention
-          </a>
-        </p>
-      </section>
+      <RelatedConcepts
+        accentColor="accent-attention"
+        items={[
+          {
+            href: "/attention/multi-head",
+            label: "Multi-Head Attention",
+            description: "Return to the standard form to see what expressive capacity MQA is trading away.",
+          },
+          {
+            href: "/attention/flash-attention",
+            label: "Flash Attention",
+            description: "Pair KV-cache savings with an exact kernel optimization that reduces attention memory traffic.",
+          },
+        ]}
+      />
     </PageShell>
   );
 }

@@ -1,7 +1,8 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import DQNSimulation from '@/components/simulations/rl/DQNSimulation';
 import Equation from '@/components/math/Equation';
-import Link from 'next/link';
 
 export default function DQNPage() {
   return (
@@ -11,6 +12,19 @@ export default function DQNPage() {
       accentColor="accent-rl"
     >
       <div className="space-y-8">
+        <LearningGuide
+          accentColor="accent-rl"
+          plainEnglish="DQN keeps the Q-Learning update rule but swaps the lookup table for a neural network so the agent can generalize across huge state spaces."
+          whyItMatters="This is the bridge from toy grid worlds to modern RL systems. It shows why function approximation, replay, and target networks are all needed together."
+          mentalModel="Think of DQN as Q-Learning with stabilizers. Replay shuffles the data, the target network slows the target, and the online network does the learning."
+          watchFor={[
+            "How samples are drawn from replay instead of using the latest transition only.",
+            "How the target network changes more slowly than the online network.",
+            "How the TD target is still a Q-Learning style bootstrap even though a neural network is involved.",
+          ]}
+          commonConfusion="The core idea is still temporal-difference learning. The network changes how values are represented, not what the target means."
+        />
+
         {/* Explanatory text */}
         <div className="space-y-4 text-text-secondary leading-relaxed">
           <p>
@@ -82,22 +96,21 @@ export default function DQNPage() {
         {/* Simulation */}
         <DQNSimulation />
 
-        {/* Links */}
-        <div className="flex flex-wrap gap-3 pt-2 border-t border-white/10">
-          <span className="text-xs text-text-secondary">Related:</span>
-          <Link
-            href="/rl/q-learning"
-            className="text-xs text-accent-rl hover:underline"
-          >
-            Q-Learning
-          </Link>
-          <Link
-            href="/rl/actor-critic"
-            className="text-xs text-accent-rl hover:underline"
-          >
-            Actor-Critic
-          </Link>
-        </div>
+        <RelatedConcepts
+          accentColor="accent-rl"
+          items={[
+            {
+              href: "/rl/q-learning",
+              label: "Q-Learning",
+              description: "Go back to the tabular version if you want the same update rule without neural-network machinery.",
+            },
+            {
+              href: "/rl/actor-critic",
+              label: "Actor-Critic",
+              description: "Compare value-based control with a method that directly learns a policy and a critic together.",
+            },
+          ]}
+        />
       </div>
     </PageShell>
   );

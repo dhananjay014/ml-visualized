@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { generateTrainingCurve } from '@/lib/algorithms/ppo';
 
 interface TrainingDashboardProps {
@@ -132,41 +132,10 @@ function MiniChart({ title, data, visibleCount, color, yLabel }: MiniChartProps)
   );
 }
 
-export default function TrainingDashboard({ beta }: TrainingDashboardProps) {
-  const [data, setData] = useState(() => generateTrainingCurve(0.05, 100));
+function TrainingDashboardInner({ beta }: TrainingDashboardProps) {
+  const data = useMemo(() => generateTrainingCurve(beta, 100), [beta]);
   const [visibleCount, setVisibleCount] = useState(100);
   const [isPlaying, setIsPlaying] = useState(false);
-  const animFrameRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Regenerate when beta changes
-  useEffect(() => {
-    const newData = generateTrainingCurve(beta, 100);
-    setData(newData);
-    setVisibleCount(100);
-    setIsPlaying(false);
-  }, [beta]);
-
-  const animate = useCallback(() => {
-    setVisibleCount((prev) => {
-      if (prev >= 100) {
-        setIsPlaying(false);
-        return 100;
-      }
-      return prev + 2;
-    });
-  }, []);
-
-  useEffect(() => {
-    if (isPlaying) {
-      animFrameRef.current = setTimeout(() => {
-        animate();
-        // Chain next frame
-      }, 50);
-    }
-    return () => {
-      if (animFrameRef.current) clearTimeout(animFrameRef.current);
-    };
-  }, [isPlaying, animate, visibleCount]);
 
   // Keep animation going while playing
   useEffect(() => {
@@ -252,4 +221,8 @@ export default function TrainingDashboard({ beta }: TrainingDashboardProps) {
       </div>
     </div>
   );
+}
+
+export default function TrainingDashboard(props: TrainingDashboardProps) {
+  return <TrainingDashboardInner key={props.beta} {...props} />;
 }

@@ -1,7 +1,8 @@
 import PageShell from '@/components/layout/PageShell';
+import LearningGuide from '@/components/learn/LearningGuide';
+import RelatedConcepts from '@/components/learn/RelatedConcepts';
 import GRPOSimulation from '@/components/simulations/rlhf/GRPOSimulation';
 import Equation from '@/components/math/Equation';
-import Link from 'next/link';
 
 export default function GRPOPage() {
   return (
@@ -11,6 +12,19 @@ export default function GRPOPage() {
       accentColor="accent-rlhf"
     >
       <div className="space-y-8">
+        <LearningGuide
+          accentColor="accent-rlhf"
+          plainEnglish="GRPO keeps PPO-style policy updates but estimates advantage by comparing a group of sampled answers against each other instead of training a separate value network."
+          whyItMatters="It explains why some recent reasoning-model training recipes can be much lighter than PPO while still using relative reward signals effectively."
+          mentalModel="Ask the model the same question several times, score the answers, and let the stronger answers become the baseline for the weaker ones."
+          watchFor={[
+            "How the group mean and standard deviation turn raw rewards into relative advantages.",
+            "Why removing the critic cuts memory and implementation complexity.",
+            "How clipping and KL regularization still play the same stabilizing role they do in PPO.",
+          ]}
+          commonConfusion="GRPO does not mean 'no baseline.' The baseline comes from the sampled group itself rather than from a learned value function."
+        />
+
         {/* Explanatory text */}
         <div className="space-y-6 text-text-secondary leading-relaxed">
           {/* 1. Origin */}
@@ -120,19 +134,26 @@ export default function GRPOPage() {
         {/* Simulation */}
         <GRPOSimulation />
 
-        {/* Links */}
-        <div className="flex flex-wrap gap-3 pt-2 border-t border-white/10">
-          <span className="text-xs text-text-secondary">Related:</span>
-          <Link href="/rlhf/ppo" className="text-xs text-accent-rlhf hover:underline">
-            PPO
-          </Link>
-          <Link href="/rlhf/dpo" className="text-xs text-accent-rlhf hover:underline">
-            DPO
-          </Link>
-          <Link href="/rlhf/reward-hacking" className="text-xs text-accent-rlhf hover:underline">
-            Reward Hacking
-          </Link>
-        </div>
+        <RelatedConcepts
+          accentColor="accent-rlhf"
+          items={[
+            {
+              href: "/rlhf/ppo",
+              label: "PPO",
+              description: "Compare GRPO's group-relative baseline with PPO's learned critic and advantage estimation.",
+            },
+            {
+              href: "/rlhf/dpo",
+              label: "DPO",
+              description: "Switch from online policy optimization to a direct offline preference objective.",
+            },
+            {
+              href: "/rlhf/reward-hacking",
+              label: "Reward Hacking",
+              description: "See why even simpler RLHF objectives still need careful reward signals and constraints.",
+            },
+          ]}
+        />
       </div>
     </PageShell>
   );

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { useMotionValue, useSpring, useTransform, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { useMotionValue, useSpring, useTransform } from "framer-motion";
 
 interface NumberMorphProps {
   value: number;
